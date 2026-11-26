@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 import type { Href } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Card, Text } from "react-native-paper";
 import { DeviceSummaryTile } from "../../features/device/DeviceSummaryTile";
+import { TotalConsumptionCard } from "../../features/device/TotalConsumptionCard";
 import { initialDevices } from "../../features/device/deviceTypes";
 
 export default function DashboardScreen() {
@@ -11,6 +12,11 @@ export default function DashboardScreen() {
   const activeSocketCount = initialDevices.reduce(
     (count, device) => count + (device.isPoweredOn ? device.activeSockets : 0),
     0,
+  );
+  const totalDailyEnergy = initialDevices.reduce<number[]>(
+    (dailyTotals, device) =>
+      dailyTotals.map((total, index) => total + (device.energyHistory[index] ?? 0)),
+    Array.from({ length: 7 }, () => 0),
   );
   const recentAlerts = initialDevices.filter((device) => device.safetyAlert);
 
@@ -33,9 +39,11 @@ export default function DashboardScreen() {
           </Text>
         </View>
 
+        <TotalConsumptionCard dailyTotals={totalDailyEnergy} />
+
         <View className="mb-5 flex-row gap-3">
-          <DeviceSummaryTile label="DEVICES ONLINE" value={`${onlineCount}/${initialDevices.length}`} />
           <DeviceSummaryTile label="ACTIVE SOCKETS" value={`${activeSocketCount}`} />
+          <DeviceSummaryTile label="DEVICES ONLINE" value={`${onlineCount}/${initialDevices.length}`} />
         </View>
 
         <Card mode="contained" style={{ backgroundColor: "#ffffff", borderRadius: 18, marginBottom: 15 }}>
@@ -49,7 +57,13 @@ export default function DashboardScreen() {
               </Text>
             </View>
             {recentAlerts.length ? recentAlerts.map((device) => (
-              <View key={device.id} className="mb-2 flex-row items-center gap-3 rounded-xl bg-[#fff1e9] px-3 py-3">
+              <Pressable
+                key={device.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Open alert: ${device.safetyAlert} for ${device.name}`}
+                onPress={() => router.push("/notifications")}
+                className="mb-2 flex-row items-center gap-3 rounded-xl bg-[#fff1e9] px-3 py-3"
+              >
                 <Text variant="titleMedium" style={{ color: "#c5542f" }}>!</Text>
                 <View className="flex-1">
                   <Text variant="labelLarge" style={{ color: "#9d4329", fontWeight: "700" }}>
@@ -59,7 +73,7 @@ export default function DashboardScreen() {
                     {device.name} · {device.lastAlert}
                   </Text>
                 </View>
-              </View>
+              </Pressable>
             )) : (
               <Text variant="bodyMedium" style={{ color: "#718398" }}>
                 No active alerts for your devices.
