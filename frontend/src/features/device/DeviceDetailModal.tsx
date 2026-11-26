@@ -1,5 +1,6 @@
-import { Modal, ScrollView, View } from "react-native";
-import { Button, Card, Text } from "react-native-paper";
+import { useEffect, useState } from "react";
+import { Modal, Pressable, ScrollView, View } from "react-native";
+import { Button, Card, Text, TextInput } from "react-native-paper";
 import { EnergyChart } from "./DeviceCard";
 import type { SmartDevice } from "./deviceTypes";
 
@@ -8,6 +9,7 @@ type DeviceDetailModalProps = {
   onClose: () => void;
   onViewSockets: () => void;
   onTogglePower: () => void;
+  onRename: (name: string) => void;
 };
 
 export function DeviceDetailModal({
@@ -15,7 +17,37 @@ export function DeviceDetailModal({
   onClose,
   onViewSockets,
   onTogglePower,
+  onRename,
 }: DeviceDetailModalProps) {
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [draftName, setDraftName] = useState("");
+  const [isConfirmationVisible, setIsConfirmationVisible] = useState(false);
+
+  useEffect(() => {
+    if (!device) {
+      setIsEditingName(false);
+      setIsConfirmationVisible(false);
+      return;
+    }
+    setDraftName(device.name);
+    setIsEditingName(false);
+    setIsConfirmationVisible(false);
+  }, [device?.id]);
+
+  const requestRenameConfirmation = () => {
+    const newName = draftName.trim();
+    if (!device || !newName || newName === device.name) return;
+    setDraftName(newName);
+    setIsConfirmationVisible(true);
+  };
+
+  const confirmRename = () => {
+    if (!device) return;
+    onRename(draftName.trim());
+    setIsConfirmationVisible(false);
+    setIsEditingName(false);
+  };
+
   return (
     <Modal
       visible={device !== undefined}
@@ -40,16 +72,40 @@ export function DeviceDetailModal({
                     >
                       DEVICE DETAILS
                     </Text>
-                    <Text
-                      variant="headlineSmall"
-                      style={{
-                        color: "#22384a",
-                        fontWeight: "700",
-                        marginTop: 5,
-                      }}
-                    >
-                      {device.name}
-                    </Text>
+                    <View className="mt-1 flex-row items-center">
+                      {isEditingName ? (
+                        <TextInput
+                          mode="outlined"
+                          label="Device name"
+                          value={draftName}
+                          onChangeText={setDraftName}
+                          maxLength={40}
+                          autoFocus
+                          style={{ flex: 1, backgroundColor: "#ffffff" }}
+                        />
+                      ) : (
+                        <Text
+                          variant="headlineSmall"
+                          numberOfLines={1}
+                          style={{ color: "#22384a", fontWeight: "700", flexShrink: 1 }}
+                        >
+                          {device.name}
+                        </Text>
+                      )}
+                      {!isEditingName && (
+                        <Pressable
+                          className="ml-1 flex-row items-center"
+                          onPress={() => setIsEditingName(true)}
+                          accessibilityLabel={`Edit name for ${device.name}`}
+                          hitSlop={6}
+                        >
+                          <PencilIcon size={14} color="#12628b" />
+                          <Text variant="labelMedium" style={{ color: "#12628b", fontWeight: "700", marginLeft: 3 }}>
+                            Edit
+                          </Text>
+                        </Pressable>
+                      )}
+                    </View>
                     <Text
                       variant="bodySmall"
                       style={{ color: "#718398", marginTop: 3 }}
@@ -57,10 +113,26 @@ export function DeviceDetailModal({
                       {device.id}
                     </Text>
                   </View>
-                  <Button compact onPress={onClose}>
-                    Close
-                  </Button>
+                  <View className="items-end">
+                    <Button compact onPress={onClose}>Close</Button>
+                  </View>
                 </View>
+
+                {isEditingName && (
+                  <View className="mb-4 flex-row justify-end gap-2">
+                    <Button onPress={() => { setDraftName(device.name); setIsEditingName(false); }} textColor="#5a7594">
+                      Cancel
+                    </Button>
+                    <Button
+                      mode="contained"
+                      onPress={requestRenameConfirmation}
+                      disabled={!draftName.trim() || draftName.trim() === device.name}
+                      buttonColor="#12628b"
+                    >
+                      Review change
+                    </Button>
+                  </View>
+                )}
 
                 {device.safetyAlert && (
                   <View className="mb-4 flex-row items-center gap-2 rounded-xl bg-[#fff1e9] px-3 py-3">
@@ -178,7 +250,59 @@ export function DeviceDetailModal({
           </ScrollView>
         </View>
       </View>
+
+      <Modal
+        visible={isConfirmationVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsConfirmationVisible(false)}
+      >
+        <Pressable
+          className="flex-1 justify-center bg-black/40 px-6"
+          onPress={() => setIsConfirmationVisible(false)}
+        >
+          <Pressable onPress={(event) => event.stopPropagation()}>
+            <Card mode="contained" style={{ backgroundColor: "#ffffff", borderRadius: 22 }}>
+              <Card.Content style={{ padding: 22 }}>
+                <Text variant="headlineSmall" style={{ color: "#22384a", fontWeight: "700" }}>
+                  Confirm name change
+                </Text>
+                <Text variant="bodyMedium" style={{ color: "#718398", marginTop: 8 }}>
+                  Rename {device?.name} to:
+                </Text>
+                <Text variant="titleMedium" style={{ color: "#12628b", fontWeight: "700", marginTop: 4 }}>
+                  {draftName.trim()}
+                </Text>
+                <View className="mt-5 flex-row justify-end gap-3">
+                  <Button onPress={() => setIsConfirmationVisible(false)} textColor="#5a7594">
+                    Cancel
+                  </Button>
+                  <Button mode="contained" onPress={confirmRename} buttonColor="#12628b">
+                    Confirm
+                  </Button>
+                </View>
+              </Card.Content>
+            </Card>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </Modal>
+  );
+}
+
+function PencilIcon({ size, color }: { size: number; color: string }) {
+  return (
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <View
+        style={{
+          width: size * 0.62,
+          height: Math.max(2, size * 0.16),
+          borderRadius: 2,
+          backgroundColor: color,
+          transform: [{ rotate: "-45deg" }],
+        }}
+      />
+    </View>
   );
 }
 

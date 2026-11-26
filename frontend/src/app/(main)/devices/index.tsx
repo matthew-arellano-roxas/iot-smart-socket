@@ -2,7 +2,7 @@ import { useState } from "react";
 import { router } from "expo-router";
 import { Alert, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button, Text } from "react-native-paper";
+import { Button, Snackbar, Text } from "react-native-paper";
 import { DeviceCard } from "../../../features/device/DeviceCard";
 import { DeviceDetailModal } from "../../../features/device/DeviceDetailModal";
 import { DeviceSummaryTile } from "../../../features/device/DeviceSummaryTile";
@@ -15,6 +15,11 @@ export default function DevicesScreen() {
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
   const [isAddDialogVisible, setIsAddDialogVisible] = useState(false);
   const [pairingCode, setPairingCode] = useState("");
+  const [isRenameSnackbarVisible, setIsRenameSnackbarVisible] = useState(false);
+  const [renameToUndo, setRenameToUndo] = useState<{
+    deviceId: string;
+    previousName: string;
+  } | null>(null);
   const selectedDevice = devices.find(
     (device) => device.id === selectedDeviceId,
   );
@@ -52,6 +57,40 @@ export default function DevicesScreen() {
           : device,
       ),
     );
+  };
+
+  const renameDevice = (newName: string) => {
+    if (!selectedDevice) return;
+    setRenameToUndo({
+      deviceId: selectedDevice.id,
+      previousName: selectedDevice.name,
+    });
+    setDevices((currentDevices) =>
+      currentDevices.map((device) =>
+        device.id === selectedDevice.id ? { ...device, name: newName } : device,
+      ),
+    );
+    setSelectedDeviceId(null);
+    setIsRenameSnackbarVisible(true);
+  };
+
+  const undoRename = () => {
+    if (renameToUndo) {
+      setDevices((currentDevices) =>
+        currentDevices.map((device) =>
+          device.id === renameToUndo.deviceId
+            ? { ...device, name: renameToUndo.previousName }
+            : device,
+        ),
+      );
+    }
+    setIsRenameSnackbarVisible(false);
+    setRenameToUndo(null);
+  };
+
+  const dismissRenameSnackbar = () => {
+    setIsRenameSnackbarVisible(false);
+    setRenameToUndo(null);
   };
 
   const openDeviceSockets = (deviceId: string) => {
@@ -158,7 +197,16 @@ export default function DevicesScreen() {
         onTogglePower={() =>
           selectedDevice && toggleDevicePower(selectedDevice.id)
         }
+        onRename={renameDevice}
       />
+      <Snackbar
+        visible={isRenameSnackbarVisible}
+        onDismiss={dismissRenameSnackbar}
+        duration={6000}
+        action={{ label: "Undo", onPress: undoRename }}
+      >
+        Device name updated
+      </Snackbar>
     </SafeAreaView>
   );
 }
