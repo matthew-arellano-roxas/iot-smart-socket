@@ -119,10 +119,16 @@ export function DeviceCard({
       </Pressable>
 
       <Divider />
+      <Button
+        mode="outlined"
+        onPress={onViewSockets}
+        textColor="#12628b"
+        style={{ borderColor: "#c4dce9", borderRadius: 12, marginHorizontal: 14, marginTop: 12 }}
+        contentStyle={{ minHeight: 42 }}
+      >
+        View all 3 sockets
+      </Button>
       <View className="flex-row items-center justify-between px-4 py-2">
-        <Button mode="text" compact onPress={onViewSockets} textColor="#12628b">
-          View sockets (3)
-        </Button>
         <Text variant="labelLarge" style={{ color: "#526e84" }}>
           Whole device power
         </Text>

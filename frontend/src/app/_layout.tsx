@@ -17,7 +17,10 @@ const theme = {
 export default function RootLayout() {
   return (
     <PaperProvider theme={theme}>
-      <Stack />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(main)" />
+        <Stack.Screen name="login" />
+      </Stack>
     </PaperProvider>
   );
 }

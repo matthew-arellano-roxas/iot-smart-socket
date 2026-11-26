@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button, Text } from "react-native-paper";
-import { SocketCard } from "../../../features/socket/SocketCard";
-import { SocketSettingsModal } from "../../../features/socket/SocketSettingsModal";
-import { initialDevices } from "../../../features/device/deviceTypes";
-import { createDemoSocketTelemetry } from "../../../features/socket/socketTelemetry";
+import { Text } from "react-native-paper";
+import { SocketCard } from "../../../../features/socket/SocketCard";
+import { SocketSettingsModal } from "../../../../features/socket/SocketSettingsModal";
+import { initialDevices } from "../../../../features/device/deviceTypes";
+import { createDemoSocketTelemetry } from "../../../../features/socket/socketTelemetry";
 import type {
   SocketSettings,
   SocketTelemetry,
-} from "../../../features/socket/socketTelemetry";
+} from "../../../../features/socket/socketTelemetry";
 
 export default function DeviceSocketsScreen() {
   const { deviceId } = useLocalSearchParams<{ deviceId: string }>();
@@ -78,7 +78,6 @@ export default function DeviceSocketsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#edf3f7]">
-      <Stack.Screen options={{ headerShown: false }} />
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: 22,
@@ -86,14 +85,6 @@ export default function DeviceSocketsScreen() {
           paddingBottom: 32,
         }}
       >
-        <Button
-          mode="text"
-          onPress={() => router.back()}
-          textColor="#12628b"
-          contentStyle={{ justifyContent: "flex-start" }}
-        >
-          Back to devices
-        </Button>
         <Text
           variant="labelSmall"
           style={{

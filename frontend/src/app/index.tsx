@@ -1,18 +1,5 @@
-import { Link } from "expo-router";
-import { Text, View, StyleSheet } from "react-native";
+import { Redirect } from "expo-router";
 
 export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Link href="/devices">Navigate</Link>
-    </View>
-  );
+  return <Redirect href="/dashboard" />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
