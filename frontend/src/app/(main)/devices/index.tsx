@@ -74,6 +74,14 @@ export default function DevicesScreen() {
     setIsRenameSnackbarVisible(true);
   };
 
+  const unpairSelectedDevice = () => {
+    if (!selectedDevice) return;
+    setDevices((currentDevices) =>
+      currentDevices.filter((device) => device.id !== selectedDevice.id),
+    );
+    setSelectedDeviceId(null);
+  };
+
   const undoRename = () => {
     if (renameToUndo) {
       setDevices((currentDevices) =>
@@ -163,15 +171,26 @@ export default function DevicesScreen() {
           />
         </View>
 
-        {devices.map((device) => (
-          <DeviceCard
-            key={device.id}
-            device={device}
-            onSelect={() => setSelectedDeviceId(device.id)}
-            onViewSockets={() => openDeviceSockets(device.id)}
-            onTogglePower={() => toggleDevicePower(device.id)}
-          />
-        ))}
+        {devices.length === 0 ? (
+          <View className="items-center rounded-2xl border border-[#d5e5ef] bg-white px-5 py-8">
+            <Text variant="titleMedium" style={{ color: "#294664", fontWeight: "700" }}>
+              No paired devices
+            </Text>
+            <Text variant="bodyMedium" style={{ color: "#718398", marginTop: 5, textAlign: "center" }}>
+              Add a device to see its status and sockets here.
+            </Text>
+          </View>
+        ) : (
+          devices.map((device) => (
+            <DeviceCard
+              key={device.id}
+              device={device}
+              onSelect={() => setSelectedDeviceId(device.id)}
+              onViewSockets={() => openDeviceSockets(device.id)}
+              onTogglePower={() => toggleDevicePower(device.id)}
+            />
+          ))
+        )}
       </ScrollView>
 
       <PairDeviceModal
@@ -198,6 +217,7 @@ export default function DevicesScreen() {
           selectedDevice && toggleDevicePower(selectedDevice.id)
         }
         onRename={renameDevice}
+        onRemove={unpairSelectedDevice}
       />
       <Snackbar
         visible={isRenameSnackbarVisible}

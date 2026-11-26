@@ -10,6 +10,7 @@ type DeviceDetailModalProps = {
   onViewSockets: () => void;
   onTogglePower: () => void;
   onRename: (name: string) => void;
+  onRemove: () => void;
 };
 
 export function DeviceDetailModal({
@@ -18,20 +19,24 @@ export function DeviceDetailModal({
   onViewSockets,
   onTogglePower,
   onRename,
+  onRemove,
 }: DeviceDetailModalProps) {
   const [isEditingName, setIsEditingName] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [isConfirmationVisible, setIsConfirmationVisible] = useState(false);
+  const [isRemoveConfirmationVisible, setIsRemoveConfirmationVisible] = useState(false);
 
   useEffect(() => {
     if (!device) {
       setIsEditingName(false);
       setIsConfirmationVisible(false);
+      setIsRemoveConfirmationVisible(false);
       return;
     }
     setDraftName(device.name);
     setIsEditingName(false);
     setIsConfirmationVisible(false);
+    setIsRemoveConfirmationVisible(false);
   }, [device?.id]);
 
   const requestRenameConfirmation = () => {
@@ -245,6 +250,16 @@ export function DeviceDetailModal({
                 >
                   Turn whole device {device.isPoweredOn ? "off" : "on"}
                 </Button>
+
+                <Button
+                  mode="outlined"
+                  onPress={() => setIsRemoveConfirmationVisible(true)}
+                  textColor="#b34f39"
+                  style={{ borderColor: "#e7b8ad", borderRadius: 13, marginTop: 12 }}
+                  contentStyle={{ minHeight: 44 }}
+                >
+                  Unpair device
+                </Button>
               </>
             )}
           </ScrollView>
@@ -279,6 +294,39 @@ export function DeviceDetailModal({
                   </Button>
                   <Button mode="contained" onPress={confirmRename} buttonColor="#12628b">
                     Confirm
+                  </Button>
+                </View>
+              </Card.Content>
+            </Card>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      <Modal
+        visible={isRemoveConfirmationVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsRemoveConfirmationVisible(false)}
+      >
+        <Pressable
+          className="flex-1 justify-center bg-black/40 px-6"
+          onPress={() => setIsRemoveConfirmationVisible(false)}
+        >
+          <Pressable onPress={(event) => event.stopPropagation()}>
+            <Card mode="contained" style={{ backgroundColor: "#ffffff", borderRadius: 22 }}>
+              <Card.Content style={{ padding: 22 }}>
+                <Text variant="headlineSmall" style={{ color: "#22384a", fontWeight: "700" }}>
+                  Unpair this device?
+                </Text>
+                <Text variant="bodyMedium" style={{ color: "#718398", marginTop: 8 }}>
+                  {device?.name} will be removed from your device list. You can pair it again later.
+                </Text>
+                <View className="mt-5 flex-row justify-end gap-3">
+                  <Button onPress={() => setIsRemoveConfirmationVisible(false)} textColor="#5a7594">
+                    Keep device
+                  </Button>
+                  <Button mode="contained" onPress={onRemove} buttonColor="#b34f39">
+                    Unpair
                   </Button>
                 </View>
               </Card.Content>
