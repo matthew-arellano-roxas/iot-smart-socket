@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { Pressable, ScrollView, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "react-native-paper";
 import { SocketCard } from "../../../../features/socket/SocketCard";
@@ -85,6 +85,17 @@ export default function DeviceSocketsScreen() {
           paddingBottom: 32,
         }}
       >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back to devices"
+          onPress={() => router.back()}
+          className="mb-3 h-11 w-11 items-center justify-center rounded-2xl bg-[#e5f0f6]"
+        >
+          <View className="h-5 w-5 items-center justify-center">
+            <View className="absolute left-0 h-0.5 w-5 rounded-full bg-[#12628b]" />
+            <View className="absolute left-0.5 h-2.5 w-2.5 rotate-45 border-b-2 border-l-2 border-[#12628b]" />
+          </View>
+        </Pressable>
         <Text
           variant="labelSmall"
           style={{

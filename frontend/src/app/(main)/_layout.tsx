@@ -1,23 +1,22 @@
-import { Pressable, View } from "react-native";
-import { router, Tabs, useSegments } from "expo-router";
+import { View } from "react-native";
+import { Tabs } from "expo-router";
 import { Text } from "react-native-paper";
 
 export default function MainTabsLayout() {
-  const segments: readonly string[] = useSegments();
-  const isSocketDetailView = segments.includes("sockets");
-
   return (
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: "#ffffff" },
         headerTintColor: "#22384a",
         headerShadowVisible: false,
-        headerTitleAlign: "left",
-        headerTitle: isSocketDetailView ? "Sockets" : undefined,
-        headerLeft: isSocketDetailView
-          ? () => <HeaderBackButton onPress={() => router.back()} />
-          : undefined,
-        headerLeftContainerStyle: { paddingLeft: 8 },
+        headerTitleAlign: "center",
+        headerTitle: () => (
+          <Text variant="titleSmall" style={{ color: "#294664", fontWeight: "800", letterSpacing: 0.5 }}>
+            Smart Grid Socket
+          </Text>
+        ),
+        headerLeft: () => <HeaderLogo />,
+        headerLeftContainerStyle: { paddingLeft: 14 },
         tabBarActiveTintColor: "#12628b",
         tabBarInactiveTintColor: "#8191a2",
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
@@ -67,21 +66,11 @@ export default function MainTabsLayout() {
   );
 }
 
-function HeaderBackButton({ onPress }: { onPress: () => void }) {
+function HeaderLogo() {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Go back"
-      onPress={onPress}
-      hitSlop={10}
-      style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}
-    >
-      <View style={{ width: 20, height: 20, justifyContent: "center" }}>
-        <View style={{ position: "absolute", left: 1, width: 16, height: 2, borderRadius: 1, backgroundColor: "#12628b" }} />
-        <View style={{ position: "absolute", left: 1, top: 4, width: 9, height: 2, borderRadius: 1, backgroundColor: "#12628b", transform: [{ rotate: "-45deg" }] }} />
-        <View style={{ position: "absolute", left: 1, bottom: 4, width: 9, height: 2, borderRadius: 1, backgroundColor: "#12628b", transform: [{ rotate: "45deg" }] }} />
-      </View>
-    </Pressable>
+    <View style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "#12628b" }}>
+      <Text style={{ color: "#ffffff", fontSize: 10, fontWeight: "800", letterSpacing: 0.5 }}>SG</Text>
+    </View>
   );
 }
 
