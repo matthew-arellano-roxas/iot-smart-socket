@@ -152,7 +152,9 @@ export default function DevicesScreen() {
       <DeviceDetailModal
         device={selectedDevice}
         onClose={() => setSelectedDeviceId(null)}
-        onViewSockets={() => selectedDevice && openDeviceSockets(selectedDevice.id)}
+        onViewSockets={() =>
+          selectedDevice && openDeviceSockets(selectedDevice.id)
+        }
         onTogglePower={() =>
           selectedDevice && toggleDevicePower(selectedDevice.id)
         }

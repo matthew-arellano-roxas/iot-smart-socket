@@ -1,10 +1,18 @@
+export type SocketSettings = {
+  notifyAfterMinutes: number;
+  reminderRetries: number;
+  autoTurnOff: boolean;
+};
+
 export type SocketTelemetry = {
   id: string;
   name: string;
   isOn: boolean;
   liveWatts: number;
+  nominalWatts: number;
   perSecondWatts: number[];
   perDayKwh: number[];
+  settings: SocketSettings;
 };
 
 export function createDemoSocketTelemetry(deviceId: string): SocketTelemetry[] {
@@ -29,8 +37,14 @@ export function createDemoSocketTelemetry(deviceId: string): SocketTelemetry[] {
       name: socket.name,
       isOn,
       liveWatts,
+      nominalWatts: liveWatts,
       perSecondWatts,
       perDayKwh: socket.daily.map((value) => Number((value * scale).toFixed(1))),
+      settings: {
+        notifyAfterMinutes: 5,
+        reminderRetries: 3,
+        autoTurnOff: true,
+      },
     };
   });
 }

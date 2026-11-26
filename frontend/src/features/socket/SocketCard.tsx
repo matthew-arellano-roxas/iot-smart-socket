@@ -1,12 +1,14 @@
 import { View } from "react-native";
-import { Card, Text } from "react-native-paper";
+import { Button, Card, Switch, Text } from "react-native-paper";
 import type { SocketTelemetry } from "./socketTelemetry";
 
 type SocketCardProps = {
   socket: SocketTelemetry;
+  onTogglePower: () => void;
+  onConfigure: () => void;
 };
 
-export function SocketCard({ socket }: SocketCardProps) {
+export function SocketCard({ socket, onTogglePower, onConfigure }: SocketCardProps) {
   return (
     <Card mode="contained" style={{ backgroundColor: "#ffffff", borderRadius: 18, marginBottom: 16 }}>
       <Card.Content style={{ padding: 16 }}>
@@ -19,10 +21,16 @@ export function SocketCard({ socket }: SocketCardProps) {
               {socket.id}
             </Text>
           </View>
-          <View className={`rounded-full px-3 py-1 ${socket.isOn ? "bg-[#e6f4ed]" : "bg-[#edf0f2]"}`}>
+          <View className="flex-row items-center gap-1">
             <Text variant="labelSmall" style={{ color: socket.isOn ? "#31805a" : "#667887", fontWeight: "700" }}>
               {socket.isOn ? "ON" : "OFF"}
             </Text>
+            <Switch
+              value={socket.isOn}
+              onValueChange={onTogglePower}
+              color="#12628b"
+              accessibilityLabel={`Turn ${socket.name} ${socket.isOn ? "off" : "on"}`}
+            />
           </View>
         </View>
 
@@ -41,6 +49,15 @@ export function SocketCard({ socket }: SocketCardProps) {
         <ConsumptionGraph title="Per second · last 15 seconds" values={socket.perSecondWatts} labels={["-14s", "-10s", "-6s", "-2s", "now"]} />
         <View className="my-4 h-px bg-[#e7edf2]" />
         <ConsumptionGraph title="Per day · last 7 days (kWh)" values={socket.perDayKwh} labels={["M", "T", "W", "T", "F", "S", "S"]} />
+        <Button
+          mode="outlined"
+          onPress={onConfigure}
+          textColor="#12628b"
+          style={{ borderColor: "#c4dce9", borderRadius: 12, marginTop: 16 }}
+          contentStyle={{ minHeight: 40 }}
+        >
+          Configure occupancy alerts
+        </Button>
       </Card.Content>
     </Card>
   );
