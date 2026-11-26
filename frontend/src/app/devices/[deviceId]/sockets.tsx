@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Text } from "react-native-paper";
 import { SocketCard } from "../../../features/socket/SocketCard";
 import { SocketSettingsModal } from "../../../features/socket/SocketSettingsModal";
-import { initialDevices } from "../../../features/devices/deviceTypes";
+import { initialDevices } from "../../../features/device/deviceTypes";
 import { createDemoSocketTelemetry } from "../../../features/socket/socketTelemetry";
 import type {
   SocketSettings,

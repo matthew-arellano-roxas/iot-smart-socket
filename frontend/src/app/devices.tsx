@@ -3,12 +3,12 @@ import { router } from "expo-router";
 import { Alert, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Text } from "react-native-paper";
-import { DeviceCard } from "../features/devices/DeviceCard";
-import { DeviceDetailModal } from "../features/devices/DeviceDetailModal";
-import { DeviceSummaryTile } from "../features/devices/DeviceSummaryTile";
-import { PairDeviceModal } from "../features/devices/PairDeviceModal";
-import { initialDevices } from "../features/devices/deviceTypes";
-import type { SmartDevice } from "../features/devices/deviceTypes";
+import { DeviceCard } from "../features/device/DeviceCard";
+import { DeviceDetailModal } from "../features/device/DeviceDetailModal";
+import { DeviceSummaryTile } from "../features/device/DeviceSummaryTile";
+import { PairDeviceModal } from "../features/device/PairDeviceModal";
+import { initialDevices } from "../features/device/deviceTypes";
+import type { SmartDevice } from "../features/device/deviceTypes";
 
 export default function DevicesScreen() {
   const [devices, setDevices] = useState<SmartDevice[]>(initialDevices);
