@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import type { Href } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "react-native-paper";
-import { SocketCard } from "../../../../features/socket/SocketCard";
-import { SocketSettingsModal } from "../../../../features/socket/SocketSettingsModal";
-import { initialDevices } from "../../../../features/device/deviceTypes";
-import { createDemoSocketTelemetry } from "../../../../features/socket/socketTelemetry";
+import { SocketCard } from "../../../features/socket/SocketCard";
+import { SocketSettingsModal } from "../../../features/socket/SocketSettingsModal";
+import { initialDevices } from "../../../features/device/deviceTypes";
+import { createDemoSocketTelemetry } from "../../../features/socket/socketTelemetry";
 import type {
   SocketSettings,
   SocketTelemetry,
-} from "../../../../features/socket/socketTelemetry";
+} from "../../../features/socket/socketTelemetry";
 
 export default function DeviceSocketsScreen() {
   const { deviceId } = useLocalSearchParams<{ deviceId: string }>();
@@ -21,6 +22,14 @@ export default function DeviceSocketsScreen() {
   const device = initialDevices.find((item) => item.id === deviceId);
   const deviceName = device?.name ?? `Device ${deviceId}`;
   const editingSocket = sockets.find((socket) => socket.id === editingSocketId);
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/devices" as Href);
+  };
 
   useEffect(() => {
     setSockets(createDemoSocketTelemetry(deviceId));
@@ -88,7 +97,7 @@ export default function DeviceSocketsScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Back to devices"
-          onPress={() => router.back()}
+          onPress={handleBack}
           className="mb-3 h-11 w-11 items-center justify-center rounded-2xl bg-[#e5f0f6]"
         >
           <View className="h-5 w-5 items-center justify-center">
