@@ -1,0 +1,8 @@
+model Socket{
+    id String @id @default(uuid())
+    name String @map("name")
+    deviceId String @map("device_id")
+    device Device @relation(fields: [deviceId], references: [id])
+    isActive Boolean @default(false) @map("is_active")
+    configs Json @map("configs")
+}

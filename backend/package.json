@@ -4,29 +4,49 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "nodemon",
     "build": "tsc",
     "start": "node dist/index.js"
   },
   "keywords": [],
   "type": "module",
   "dependencies": {
-    "better-auth": "^1.7.29",
+    "@prisma/adapter-pg": "^7.10.1",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "morgan": "^1.12.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@tsconfig/node20": "^20.1.11",
     "@types/express": "^5.0.6",
+    "@types/morgan": "^1.9.10",
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
-    "prettier": "3.10.1",
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.1",
+    "prisma": "^7.10.1",
+    "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
-    "typescript": "~6.0.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.74.0"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "@parcel/watcher@2.6.0": true
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "minimatch": "^11.0.1",
+    "glob": "^14.0.2"
   }
 }

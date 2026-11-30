@@ -1,0 +1,10 @@
+model User{
+    id    String @id @default(uuid())
+    email String @unique
+    firstName String @map("first_name")
+    lastName String @map("last_name")
+    createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+
+    identity Identity?
+    deviceUsers DeviceUser[]
+}
