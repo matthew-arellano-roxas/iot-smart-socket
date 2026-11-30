@@ -1,6 +1,52 @@
-.env
-.env.development
-.env.production
+# Dependencies
 node_modules/
+.pnp
+.pnp.js
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment & IoT Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+certs/
+secrets/
+
+# Prisma (Generated Client & Local DBs)
+generated/
+src/generated/
+prisma/generated/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Build & TypeScript Outputs
 dist/
-.vscode/
+build/
+out/
+.cache/
+*.tsbuildinfo
+
+# AI Agent Skills & Local Configs
+.agents/
+.claude/
+.cursor/
+.windsurf/
+
+# Testing & Logs
+coverage/
+logs/
+*.log
+
+# IDE & Windows/macOS System Files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
