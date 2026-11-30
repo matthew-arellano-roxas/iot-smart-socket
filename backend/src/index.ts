@@ -1,8 +1,23 @@
 import express, { type Request, type Response } from 'express';
+import { env } from '#configs/env.js';
+import dotenv from 'dotenv';
+import path from 'path';
 import morgan from 'morgan';
+import { mqttClient } from '#configs/mqtt.js';
+
+dotenv.config({
+  path: path.resolve(__dirname, `.env.${env}`),
+});
+
+mqttClient.on('connect', () => {
+  console.log('Connected to MQTT broker');
+});
+
+mqttClient.on('error', (err) => {
+  console.error('MQTT error:', err);
+});
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 // Parse incoming JSON payloads
 app.use(express.json());
@@ -14,17 +29,7 @@ app.get('/health', (_req: Request, res: Response) => {
 });
 
 // Example IoT socket toggle route
-app.post('/api/socket/:id/toggle', (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { state } = req.body as { state?: boolean };
 
-  res.json({
-    socketId: id,
-    state: Boolean(state),
-    message: `Socket ${id} updated`,
-  });
-});
-
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+app.listen(env.PORT, () => {
+  console.log(`Server running on http://localhost:${env.PORT}`);
 });
