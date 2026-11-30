@@ -1,0 +1,11 @@
+model Device{
+    id String @id @default(uuid())
+    name String @map("name")
+    status Boolean @default(false)
+    isOnline Boolean @default(false) @map("is_online")
+    pairedAt DateTime @default(now()) @db.Timestamptz(3) @map("paired_at")
+
+    deviceUsers DeviceUser[]
+    sockets Socket[]
+    deviceEvents DeviceEvent[]
+}
