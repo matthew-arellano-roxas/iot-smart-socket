@@ -1,23 +1,26 @@
 import express, { type Request, type Response } from 'express';
-import { env } from '#configs/env.js';
-import dotenv from 'dotenv';
-import path from 'path';
+import { env } from '@/configs/env.js';
 import morgan from 'morgan';
-import { mqttClient } from '#configs/mqtt.js';
+import cors from 'cors';
 
-dotenv.config({
-  path: path.resolve(__dirname, `.env.${env}`),
-});
+// import { mqttClient } from '#configs/mqtt.js';
 
-mqttClient.on('connect', () => {
-  console.log('Connected to MQTT broker');
-});
+// mqttClient.on('connect', () => {
+//   console.log('Connected to MQTT broker');
+// });
 
-mqttClient.on('error', (err) => {
-  console.error('MQTT error:', err);
-});
+// mqttClient.on('error', (err) => {
+//   console.error('MQTT error:', err);
+// });
 
 const app = express();
+app.use(
+  cors({
+    origin: 'http://localhost:5173', // Your frontend URL
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true,
+  }),
+);
 
 // Parse incoming JSON payloads
 app.use(express.json());
