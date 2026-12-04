@@ -1,10 +1,17 @@
-model User{
-    id    String @id @default(uuid())
-    email String @unique
-    firstName String @map("first_name")
-    lastName String @map("last_name")
-    createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
 
-    identity Identity?
-    deviceUsers DeviceUser[]
+  identity Identity?
+  deviceUsers DeviceUser[]
+
+  @@unique([email])
+  @@map("user")
 }

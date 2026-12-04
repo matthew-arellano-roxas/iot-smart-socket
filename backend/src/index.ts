@@ -1,23 +1,40 @@
 import express, { type Request, type Response } from 'express';
-import { env } from '#configs/env.js';
-import dotenv from 'dotenv';
-import path from 'path';
+import { env } from '@/configs/env.js';
 import morgan from 'morgan';
-import { mqttClient } from '#configs/mqtt.js';
+import cors from 'cors';
+import { toNodeHandler, fromNodeHeaders } from 'better-auth/node';
+import { auth } from '@/lib/auth.js';
+// import { mqttClient } from '#configs/mqtt.js';
 
-dotenv.config({
-  path: path.resolve(__dirname, `.env.${env}`),
-});
+// mqttClient.on('connect', () => {
+//   console.log('Connected to MQTT broker');
+// });
 
-mqttClient.on('connect', () => {
-  console.log('Connected to MQTT broker');
-});
-
-mqttClient.on('error', (err) => {
-  console.error('MQTT error:', err);
-});
+// mqttClient.on('error', (err) => {
+//   console.error('MQTT error:', err);
+// });
 
 const app = express();
+app.all('/api/auth/*splat', toNodeHandler(auth));
+app.use(
+  cors({
+    origin: 'http://localhost:5173', // Your frontend URL
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true,
+  }),
+);
+
+app.get('/api/me', async (req, res) => {
+  const session = await auth.api.getSession({
+    headers: fromNodeHeaders(req.headers),
+  });
+
+  if (!session) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  res.json(session);
+});
 
 // Parse incoming JSON payloads
 app.use(express.json());
