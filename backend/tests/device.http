@@ -1,0 +1,27 @@
+@baseUrl = http://localhost:3000/api/devices
+@deviceId = 1
+
+### 1. Get all devices for the authenticated user
+GET {{baseUrl}}
+Origin: http://localhost:3000
+
+### 2. Get a device by ID
+GET {{baseUrl}}/{{deviceId}}
+Origin: http://localhost:3000
+
+### 3. Update a device by ID
+PATCH {{baseUrl}}/{{deviceId}}
+Content-Type: application/json
+Origin: http://localhost:3000
+
+{
+  "deviceId": "{{deviceId}}",
+  "name": "Updated smart socket",
+  "status": "normal",
+  "isOnline": true,
+  "isSwitchedOn": false
+}
+
+### 4. Unpair a device
+DELETE {{baseUrl}}/{{deviceId}}
+Origin: http://localhost:3000
