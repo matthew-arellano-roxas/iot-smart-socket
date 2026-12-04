@@ -10,7 +10,7 @@ model User {
   accounts      Account[]
 
   identity Identity?
-  deviceUsers DeviceUser[]
+  deviceUsers UserDevice[]
 
   @@unique([email])
   @@map("user")

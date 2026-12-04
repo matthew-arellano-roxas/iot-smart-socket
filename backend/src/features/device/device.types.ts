@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { type Device as DeviceEntity } from '@/generated/prisma/client.js';
+import { Prisma, type Device as DeviceEntity } from '@/generated/prisma/client.js';
 
 export const CreateDeviceSchema = z.object({
   name: z.string().max(100),
@@ -9,7 +9,15 @@ export const CreateDeviceSchema = z.object({
 
 export type CreateDeviceInput = z.infer<typeof CreateDeviceSchema>;
 
-export type UpdateDeviceInput = Partial<Omit<DeviceEntity, 'macAddress' | 'id'>> & {
-  deviceId: string; // The ID of the device to be updated
-  userId: string; // Optional userId for access control
-};
+export const UpdateDeviceSchema = z.object({
+  name: z.string().max(100).optional(),
+  status: z.enum(['normal', 'abnormal', 'offline']).optional(),
+  isOnline: z.boolean().optional(),
+  isSwitchedOn: z.boolean().optional(),
+  deviceId: z.string(),
+});
+
+export type UpdateDeviceInput = z.infer<typeof UpdateDeviceSchema> & { userId: string };
+
+// Define a type for the device entity without the macAddress field and with an additional pairedAt field
+export type DeviceItem = Omit<DeviceEntity, 'macAddress'> & { pairedAt: Date; deviceId: string };
