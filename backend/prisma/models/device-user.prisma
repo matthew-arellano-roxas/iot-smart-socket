@@ -4,4 +4,5 @@ model DeviceUser {
     device Device @relation(fields: [deviceId], references: [id])
     userId String @map("user_id")
     user User @relation(fields: [userId], references: [id])
+    pairedAt DateTime @default(now()) @db.Timestamptz(3) @map("paired_at")
 }

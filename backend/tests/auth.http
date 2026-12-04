@@ -1,0 +1,39 @@
+@baseUrl = http://localhost:3000/api/auth
+@email = matthewroxas29@gmail.com
+@password = MatthewRoxas55!
+@name = Matthew Roxas
+
+### 1. Register (Sign Up with Email)
+# @name signUp
+POST {{baseUrl}}/sign-up/email
+Content-Type: application/json
+Origin: http://localhost:3000
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "name": "{{name}}"
+}
+
+### 2. Login (Sign In with Email)
+# @name signIn
+POST {{baseUrl}}/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:3000
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 3. Get Current Session & User
+# Note: VS Code REST Client automatically stores and sends the session cookie from Sign Up / Sign In
+GET {{baseUrl}}/get-session
+Origin: http://localhost:3000
+
+### 4. Logout (Sign Out)
+POST {{baseUrl}}/sign-out
+Content-Type: application/json
+Origin: http://localhost:3000
+
+{}

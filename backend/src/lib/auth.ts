@@ -15,6 +15,9 @@ export const auth = betterAuth({
     client: redis,
     keyPrefix: 'better-auth:',
   }),
+  emailAndPassword: {
+    enabled: true,
+  },
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,

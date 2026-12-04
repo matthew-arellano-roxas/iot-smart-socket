@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Device" ADD COLUMN     "is_on" BOOLEAN NOT NULL DEFAULT true,
+ALTER COLUMN "status" SET DEFAULT 'normal',
+ALTER COLUMN "status" SET DATA TYPE TEXT;
