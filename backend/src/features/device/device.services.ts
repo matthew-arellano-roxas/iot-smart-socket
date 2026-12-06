@@ -1,8 +1,8 @@
-import type { UpdateDeviceInput } from './device.types.js';
+import type { UpdateDeviceInput, DeviceItem } from './device.types.js';
 import { prisma } from '@/lib/prisma.js';
 import type {
   Device as DeviceEntity,
-  DeviceUser as DeviceUserEntity,
+  UserDevice as UserDeviceEntity,
 } from '@/generated/prisma/client.js';
 import { ApiError } from '@/errors/ApiError.js';
 
@@ -21,11 +21,12 @@ export const getDeviceById = async (
 };
 // Note: Add error handling if this update fails meaningfully, e.g., if the device does not exist or if the user does not have access.
 export const updateDeviceById = async (
+  userId: string,
   deviceInput: UpdateDeviceInput,
 ): Promise<DeviceEntity | null> => {
-  const { status, name, isOnline, isSwitchedOn, deviceId, userId } = deviceInput;
+  const { status, name, isOnline, isSwitchedOn, deviceId } = deviceInput;
   if (await hasDeviceAccess(deviceId, userId)) {
-    throw new ApiError(403, 'Forbidden: You do not have access to update this device.');
+    throw ApiError.forbidden('You do not have access to update this device.');
   }
 
   const device = await prisma.device.update({
@@ -41,18 +42,18 @@ export const updateDeviceById = async (
   return device as DeviceEntity;
 };
 
-export const unpairDevice = async (deviceId: string, userId: string): Promise<void> => {
+export const unpairDevice = async (deviceId: string, userId: string): Promise<UserDeviceEntity> => {
   if (!(await hasDeviceAccess(deviceId, userId))) {
-    throw new ApiError(403, 'Forbidden: You do not have access to unpair this device.');
+    throw ApiError.forbidden('You do not have access to unpair this device.');
   }
 
-  await prisma.device.delete({
+  return prisma.userDevice.delete({
     where: { id: deviceId, userId },
   });
 };
 
-export const getDevicesByUserId = async (userId: string): Promise<DeviceUserEntity[]> => {
-  const devices = await prisma.deviceUser.findMany({
+export const getDevicesByUserId = async (userId: string): Promise<DeviceItem[]> => {
+  const devices = await prisma.userDevice.findMany({
     where: { userId },
     include: {
       device: {
@@ -66,12 +67,21 @@ export const getDevicesByUserId = async (userId: string): Promise<DeviceUserEnti
       },
     },
   });
-  return devices as DeviceUserEntity[];
+
+  return devices.map((deviceUser) => ({
+    id: deviceUser.id,
+    deviceId: deviceUser.device.id,
+    name: deviceUser.device.name,
+    status: deviceUser.device.status,
+    isOnline: deviceUser.device.isOnline,
+    isSwitchedOn: deviceUser.device.isSwitchedOn,
+    pairedAt: deviceUser.pairedAt,
+  })) as DeviceItem[];
 };
 
 // Device Ownership
 export const hasDeviceAccess = async (deviceId: string, userId: string): Promise<boolean> => {
-  const deviceUser = await prisma.device.findFirst({
+  const deviceUser = await prisma.userDevice.findFirst({
     where: {
       userId,
       id: deviceId,

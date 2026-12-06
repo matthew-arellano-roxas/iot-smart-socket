@@ -6,7 +6,7 @@ model Device{
     isSwitchedOn Boolean @default(true) @map("is_on")
     macAddress String @unique @map("mac_address")
 
-    deviceUsers DeviceUser[]
+    deviceUsers UserDevice[]
     sockets Socket[]
     deviceEvents DeviceEvent[]
 }
