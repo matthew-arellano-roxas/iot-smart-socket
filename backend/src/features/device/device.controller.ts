@@ -11,9 +11,9 @@ export const getDeviceById: RequestHandler = async (req, res) => {
 };
 
 export const updateDeviceById: RequestHandler = async (req, res) => {
-  const userId = req.user!.id;
+  const userId = req.user!.id as string;
   const deviceInput = { ...req.body, userId } as UpdateDeviceInput;
-  const device = await deviceService.updateDeviceById(deviceInput);
+  const device = await deviceService.updateDeviceById(userId, deviceInput);
   return res.status(200).json({ message: 'Device updated successfully', device });
 };
 

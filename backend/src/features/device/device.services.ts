@@ -21,11 +21,12 @@ export const getDeviceById = async (
 };
 // Note: Add error handling if this update fails meaningfully, e.g., if the device does not exist or if the user does not have access.
 export const updateDeviceById = async (
+  userId: string,
   deviceInput: UpdateDeviceInput,
 ): Promise<DeviceEntity | null> => {
-  const { status, name, isOnline, isSwitchedOn, deviceId, userId } = deviceInput;
+  const { status, name, isOnline, isSwitchedOn, deviceId } = deviceInput;
   if (await hasDeviceAccess(deviceId, userId)) {
-    throw new ApiError(403, 'Forbidden: You do not have access to update this device.');
+    throw ApiError.forbidden('You do not have access to update this device.');
   }
 
   const device = await prisma.device.update({
@@ -43,7 +44,7 @@ export const updateDeviceById = async (
 
 export const unpairDevice = async (deviceId: string, userId: string): Promise<UserDeviceEntity> => {
   if (!(await hasDeviceAccess(deviceId, userId))) {
-    throw new ApiError(403, 'Forbidden: You do not have access to unpair this device.');
+    throw ApiError.forbidden('You do not have access to unpair this device.');
   }
 
   return prisma.userDevice.delete({
