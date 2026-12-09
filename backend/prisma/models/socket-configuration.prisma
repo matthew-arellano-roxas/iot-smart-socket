@@ -1,0 +1,10 @@
+model SocketConfiguration{
+    id  String @id @default(uuid())
+    idleMinutes Int @map("idle_minutes") @default(10)
+    reminderCount Int @map("reminder_count") @default(3)
+    intervalMinutes Int @map("interval_minutes") @default(5)
+    autoOff Boolean @map("auto_off") @default(true)
+
+    socketId String @unique @map("socket_id")
+    socket Socket @relation(fields: [socketId], references: [id], onDelete: Cascade)
+}

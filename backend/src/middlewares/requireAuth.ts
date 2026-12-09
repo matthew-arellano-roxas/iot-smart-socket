@@ -1,7 +1,7 @@
 import { RequestHandler } from 'express';
 import { fromNodeHeaders } from 'better-auth/node';
 import { auth } from '@/lib/auth.js';
-import { ApiError } from '@/errors/ApiError.js';
+import { ApiError } from '@/utils/ApiError.js';
 
 export const requireAuth: RequestHandler = async (req, res, next) => {
   const session = await auth.api.getSession({

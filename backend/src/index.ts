@@ -4,7 +4,7 @@ import morgan from 'morgan';
 import cors from 'cors';
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from '@/lib/auth.js';
-import { deviceRouter } from '@/features/device/device.route.js';
+import { deviceRouter } from '@/routes/device.route.js';
 import { errorHandler } from '@/middlewares/errorHandler.js';
 // import { mqttClient } from '#configs/mqtt.js';
 

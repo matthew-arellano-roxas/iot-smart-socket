@@ -1,10 +1,10 @@
-import type { UpdateDeviceInput, DeviceItem } from './device.types.js';
+import type { UpdateDeviceInput, DeviceItem } from '@/types/device.types.js';
 import { prisma } from '@/lib/prisma.js';
 import type {
   Device as DeviceEntity,
   UserDevice as UserDeviceEntity,
 } from '@/generated/prisma/client.js';
-import { ApiError } from '@/errors/ApiError.js';
+import { ApiError } from '@/utils/ApiError.js';
 
 // Note: didnt added mqtt operation yet, this is just for database operations. The mqtt operations will be added in the future.
 export const getDeviceById = async (
