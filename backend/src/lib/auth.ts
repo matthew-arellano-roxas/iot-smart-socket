@@ -1,18 +1,16 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { redisStorage } from '@better-auth/redis-storage';
+import { redisClient } from '../configs/redis.js';
 import { prisma } from './prisma.js';
 import { env } from '../configs/env.js';
-
-import { Redis } from 'ioredis';
-import { redisStorage } from '@better-auth/redis-storage';
-const redis = new Redis(env.REDIS_URL);
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),
   secondaryStorage: redisStorage({
-    client: redis,
+    client: redisClient,
     keyPrefix: 'better-auth:',
   }),
   emailAndPassword: {

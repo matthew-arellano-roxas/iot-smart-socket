@@ -9,7 +9,6 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
-  identity Identity?
   deviceUsers UserDevice[]
 
   @@unique([email])

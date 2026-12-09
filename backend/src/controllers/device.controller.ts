@@ -1,6 +1,6 @@
 import { RequestHandler } from 'express';
-import * as deviceService from './device.services.js';
-import type { UpdateDeviceInput } from './device.types.js';
+import * as deviceService from '@/services/device.services.js';
+import type { UpdateDeviceInput } from '@/types/device.types.js';
 
 export const getDeviceById: RequestHandler = async (req, res) => {
   const userId = req.user!.id;

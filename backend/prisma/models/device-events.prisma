@@ -1,8 +1,10 @@
 model DeviceEvent {
     id String @id @default(uuid())
     deviceId String @map("device_id")
-    device Device @relation(fields: [deviceId], references: [id])
+    device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
     eventType String @map("event_type")
     eventData Json @map("event_data")
     createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+
+    @@index([deviceId])
 }

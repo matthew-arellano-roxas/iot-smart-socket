@@ -1,8 +1,11 @@
 model UserDevice {
     id String @id @default(uuid())
     deviceId String @map("device_id")
-    device Device @relation(fields: [deviceId], references: [id])
+    device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
     userId String @map("user_id")
-    user User @relation(fields: [userId], references: [id])
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
     pairedAt DateTime @default(now()) @db.Timestamptz(3) @map("paired_at")
+
+    @@index([deviceId])
+    @@index([userId])
 }
