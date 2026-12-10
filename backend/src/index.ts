@@ -1,3 +1,4 @@
+import { createServer } from 'node:http';
 import express, { type Request, type Response } from 'express';
 import { env } from '@/configs/env.js';
 import morgan from 'morgan';
@@ -6,20 +7,13 @@ import { toNodeHandler } from 'better-auth/node';
 import { auth } from '@/lib/auth.js';
 import { deviceRouter } from '@/routes/device.route.js';
 import { errorHandler } from '@/middlewares/errorHandler.js';
-// import { mqttClient } from '#configs/mqtt.js';
-
-// mqttClient.on('connect', () => {
-//   console.log('Connected to MQTT broker');
-// });
-
-// mqttClient.on('error', (err) => {
-//   console.error('MQTT error:', err);
-// });
+import '@/configs/mqtt.js';
+import { io } from '@/configs/socket.js';
 
 const app = express();
 app.use(
   cors({
-    origin: 'http://localhost:5173', // Your frontend URL
+    origin: env.CLIENT_ORIGIN,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     credentials: true,
   }),
@@ -35,8 +29,9 @@ app.get('/health', (_req: Request, res: Response) => {
 });
 app.use(errorHandler);
 
-// Example IoT socket toggle route
+const server = createServer(app);
+io.attach(server);
 
-app.listen(env.PORT, () => {
+server.listen(env.PORT, () => {
   console.log(`Server running on http://localhost:${env.PORT}`);
 });

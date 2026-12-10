@@ -8,4 +8,5 @@ model UserDevice {
 
     @@index([deviceId])
     @@index([userId])
+    @@unique([userId, deviceId])
 }

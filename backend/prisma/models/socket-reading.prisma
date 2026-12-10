@@ -1,13 +1,16 @@
 model SocketReading {
-  id        String   @id @default(cuid())
+  id        String   @default(cuid())
   socketId  String   @map("socket_id")
-  socket Socket @relation(fields: [socketId], references: [id], onDelete: Cascade)
-  timestamp DateTime @default(now())
+  socket    Socket   @relation(fields: [socketId], references: [id], onDelete: Cascade)
+
+  timestamp DateTime @default(now()) @db.Timestamptz(3)
+
   voltage   Float?
   current   Float?
   power     Float?
-  kwh Float?
+  kwh       Float?
 
-
+  @@id([id, timestamp])
   @@index([socketId, timestamp])
+  @@map("socket_readings")
 }

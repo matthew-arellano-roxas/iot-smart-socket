@@ -1,10 +1,51 @@
 import type { UpdateDeviceInput, DeviceItem } from '@/types/device.types.js';
 import { prisma } from '@/lib/prisma.js';
-import type {
-  Device as DeviceEntity,
-  UserDevice as UserDeviceEntity,
-} from '@/generated/prisma/client.js';
+import type { Device as DeviceEntity } from '@/generated/prisma/client.js';
 import { ApiError } from '@/utils/ApiError.js';
+import { redisClient } from '@/configs/redis.js';
+
+// Pairing Device
+export const pairDevice = async (userId: string, pairCode: string) => {
+  const deviceId = await redisClient.get(pairCode);
+
+  if (!deviceId) {
+    throw ApiError.notFound('Invalid or expired pairing code.');
+  }
+
+  const usersDevice = await prisma.userDevice.create({
+    data: {
+      userId,
+      deviceId,
+    },
+  });
+
+  await redisClient.del(pairCode);
+
+  return usersDevice;
+};
+
+export const unpairDevice = async (userId: string, deviceId: string) => {
+  return prisma.userDevice.delete({
+    where: {
+      userId_deviceId: {
+        userId,
+        deviceId,
+      },
+    },
+  });
+};
+
+// Device Ownership
+export const hasDeviceAccess = async (deviceId: string, userId: string): Promise<boolean> => {
+  const deviceUser = await prisma.userDevice.findFirst({
+    where: {
+      userId,
+      id: deviceId,
+    },
+  });
+
+  return !!deviceUser;
+};
 
 // Note: didnt added mqtt operation yet, this is just for database operations. The mqtt operations will be added in the future.
 export const getDeviceById = async (
@@ -42,16 +83,6 @@ export const updateDeviceById = async (
   return device as DeviceEntity;
 };
 
-export const unpairDevice = async (deviceId: string, userId: string): Promise<UserDeviceEntity> => {
-  if (!(await hasDeviceAccess(deviceId, userId))) {
-    throw ApiError.forbidden('You do not have access to unpair this device.');
-  }
-
-  return prisma.userDevice.delete({
-    where: { id: deviceId, userId },
-  });
-};
-
 export const getDevicesByUserId = async (userId: string): Promise<DeviceItem[]> => {
   const devices = await prisma.userDevice.findMany({
     where: { userId },
@@ -77,16 +108,4 @@ export const getDevicesByUserId = async (userId: string): Promise<DeviceItem[]> 
     isSwitchedOn: deviceUser.device.isSwitchedOn,
     pairedAt: deviceUser.pairedAt,
   })) as DeviceItem[];
-};
-
-// Device Ownership
-export const hasDeviceAccess = async (deviceId: string, userId: string): Promise<boolean> => {
-  const deviceUser = await prisma.userDevice.findFirst({
-    where: {
-      userId,
-      id: deviceId,
-    },
-  });
-
-  return !!deviceUser;
 };
