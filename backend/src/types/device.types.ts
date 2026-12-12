@@ -1,13 +1,30 @@
 import { z } from 'zod';
 import { type Device as DeviceEntity } from '@/generated/prisma/client.js';
 
+export const MacAddressSchema = z
+  .string()
+  .regex(/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/)
+  .transform((macAddress) => macAddress.toUpperCase());
+
 export const CreateDeviceSchema = z.object({
-  name: z.string().max(100),
+  name: z.string().trim().max(100).optional(),
   status: z.enum(['normal', 'abnormal', 'offline']).optional(),
-  macAddress: z.string().max(17),
+  macAddress: MacAddressSchema,
 });
 
 export type CreateDeviceInput = z.infer<typeof CreateDeviceSchema>;
+
+export const RequestPairingCodeSchema = z.object({
+  macAddress: MacAddressSchema,
+});
+
+export type RequestPairingCodeInput = z.infer<typeof RequestPairingCodeSchema>;
+
+export const PairDeviceSchema = z.object({
+  pairCode: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{8}$/),
+});
+
+export type PairDeviceInput = z.infer<typeof PairDeviceSchema>;
 
 export const UpdateDeviceSchema = z.object({
   name: z.string().max(100).optional(),

@@ -16,4 +16,5 @@ export const env = {
   DATABASE_URL: process.env.DATABASE_URL as string,
   MQTT_BROKER_URL: process.env.MQTT_BROKER_URL as string,
   REDIS_URL: process.env.REDIS_URL as string,
+  DEVICE_REGISTRATION_SECRET: process.env.DEVICE_REGISTRATION_SECRET,
 };

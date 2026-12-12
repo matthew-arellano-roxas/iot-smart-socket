@@ -1,5 +1,33 @@
 @baseUrl = http://localhost:3000/api/devices
 @deviceId = 1
+@deviceRegistrationSecret = replace-with-your-device-registration-secret
+
+### Register a device from firmware; returns stable device/socket IDs
+POST {{baseUrl}}/register
+Authorization: Bearer {{deviceRegistrationSecret}}
+Content-Type: application/json
+
+{
+  "name": "Workshop socket",
+  "macAddress": "24:6F:28:AA:BB:CC"
+}
+
+### Firmware calls this after its physical pairing button is pressed
+POST {{baseUrl}}/request-pairing-code
+Authorization: Bearer {{deviceRegistrationSecret}}
+Content-Type: application/json
+
+{
+  "macAddress": "24:6F:28:AA:BB:CC"
+}
+
+### User redeems the displayed code; run with a signed-in Better Auth session
+POST {{baseUrl}}/pair
+Content-Type: application/json
+
+{
+  "pairCode": "REPLACE_WITH_DISPLAYED_CODE"
+}
 
 ### 1. Get all devices for the authenticated user
 GET {{baseUrl}}

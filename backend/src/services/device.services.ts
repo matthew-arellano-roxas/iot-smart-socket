@@ -2,57 +2,37 @@ import type { UpdateDeviceInput, DeviceItem } from '@/types/device.types.js';
 import { prisma } from '@/lib/prisma.js';
 import type { Device as DeviceEntity } from '@/generated/prisma/client.js';
 import { ApiError } from '@/utils/ApiError.js';
-import { redisClient } from '@/configs/redis.js';
 
-// Pairing Device
-export const pairDevice = async (userId: string, pairCode: string) => {
-  const deviceId = await redisClient.get(pairCode);
-
-  if (!deviceId) {
-    throw ApiError.notFound('Invalid or expired pairing code.');
-  }
-
-  const usersDevice = await prisma.userDevice.create({
-    data: {
-      userId,
-      deviceId,
-    },
-  });
-
-  await redisClient.del(pairCode);
-
-  return usersDevice;
-};
-
-export const unpairDevice = async (userId: string, deviceId: string) => {
-  return prisma.userDevice.delete({
-    where: {
-      userId_deviceId: {
-        userId,
-        deviceId,
-      },
-    },
-  });
-};
-
-// Device Ownership
+/**
+ * Checks whether a user is paired with a device.
+ *
+ * @param deviceId The device to check.
+ * @param userId The account to check.
+ * @returns Whether the account has a pairing for the device.
+ */
 export const hasDeviceAccess = async (deviceId: string, userId: string): Promise<boolean> => {
-  const deviceUser = await prisma.userDevice.findFirst({
+  const deviceUser = await prisma.userDevice.findUnique({
     where: {
-      userId,
-      id: deviceId,
+      userId_deviceId: { userId, deviceId },
     },
   });
 
   return !!deviceUser;
 };
 
-// Note: didnt added mqtt operation yet, this is just for database operations. The mqtt operations will be added in the future.
+/**
+ * Retrieves a device only when the requesting user is paired with it.
+ *
+ * @param deviceId The device to retrieve.
+ * @param userId The account requesting access.
+ * @returns The device, or null when the user has no pairing or the device is missing.
+ */
 export const getDeviceById = async (
   deviceId: string,
   userId: string,
 ): Promise<DeviceEntity | null> => {
-  if (!hasDeviceAccess(deviceId, userId)) return null;
+  if (!(await hasDeviceAccess(deviceId, userId))) return null;
+
   const device = await prisma.device.findUnique({
     where: { id: deviceId },
   });
@@ -60,13 +40,21 @@ export const getDeviceById = async (
 
   return device as DeviceEntity;
 };
-// Note: Add error handling if this update fails meaningfully, e.g., if the device does not exist or if the user does not have access.
+
+/**
+ * Updates a device after checking the user's pairing.
+ *
+ * @param userId The account requesting the update.
+ * @param deviceInput Device fields and the target device ID.
+ * @returns The updated device.
+ * @throws If the account is not paired with the target device.
+ */
 export const updateDeviceById = async (
   userId: string,
   deviceInput: UpdateDeviceInput,
 ): Promise<DeviceEntity | null> => {
   const { status, name, isOnline, isSwitchedOn, deviceId } = deviceInput;
-  if (await hasDeviceAccess(deviceId, userId)) {
+  if (!(await hasDeviceAccess(deviceId, userId))) {
     throw ApiError.forbidden('You do not have access to update this device.');
   }
 
@@ -83,6 +71,12 @@ export const updateDeviceById = async (
   return device as DeviceEntity;
 };
 
+/**
+ * Lists devices paired with a user.
+ *
+ * @param userId The account whose paired devices are listed.
+ * @returns Device summaries with pairing timestamps.
+ */
 export const getDevicesByUserId = async (userId: string): Promise<DeviceItem[]> => {
   const devices = await prisma.userDevice.findMany({
     where: { userId },

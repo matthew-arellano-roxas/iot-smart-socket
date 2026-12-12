@@ -1,0 +1,10 @@
+model SocketEvent {
+    id String @id @default(uuid())
+    socketId String @map("socket_id") @unique
+    socket Socket @relation(fields: [socketId], references: [id], onDelete: Cascade)
+    eventType String @map("event_type")
+    eventData Json @map("event_data")
+    createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+
+    @@index([socketId])
+}

@@ -6,6 +6,7 @@ model Socket{
     isActive Boolean @default(false) @map("is_active")
 
     config SocketConfiguration?
+    socketEvents SocketEvent?
     socketReadings SocketReading[]
 
     @@index([deviceId])
