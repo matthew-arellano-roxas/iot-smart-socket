@@ -133,6 +133,45 @@ The fire-safety response runs on the ESP32 itself and does **not** depend on the
 | Data storage    | Database Management System (readings, events, socket states, alerts) |
 | Development     | Visual Studio Code, PlatformIO IDE                                   |
 
+### Backend real-time connections
+
+The backend runs Socket.IO on the same HTTP server and port as the Express API
+(`http://localhost:3000` by default). Set `CLIENT_ORIGIN` in the backend
+environment to the frontend's origin when it differs from
+`http://localhost:5173`. The server instance is exported from
+`backend/src/configs/socket.ts` for use by backend modules.
+
+The MQTT client connects to the broker URL in `MQTT_BROKER_URL` (for the
+included Docker Compose broker, use `mqtt://localhost:1883`). These transport
+settings are listed in `backend/.env.example`; the backend loads
+`.env.development` by default. The client is exported from
+`backend/src/configs/mqtt.ts` and subscribes to the device electric, sensor,
+info, and event topics. Topic payload handling and forwarding to Socket.IO are
+not implemented yet.
+
+Socket.IO connections require a Better Auth session. Clients can request
+`device:join`; the server verifies the account's device pairing before granting
+room membership.
+
+For inserting raw socket telemetry and querying raw or bucketed readings, see
+the [socket readings guide](./docs/socket-readings.md).
+
+### Device registration and pairing
+
+Firmware registers a device with `POST /api/devices/register`, sending its MAC
+address and `Authorization: Bearer <DEVICE_REGISTRATION_SECRET>`. The backend
+creates the device and its three sockets, then returns stable device/socket IDs.
+Repeated registration using the same MAC returns those existing IDs.
+
+When the physical pairing button is pressed, firmware calls
+`POST /api/devices/request-pairing-code` with the same authorization header and
+its MAC address. The backend returns an 8-character code valid for 10 minutes;
+firmware displays it for the user. Pressing the button again invalidates the
+previous code. A signed-in user pairs through `POST /api/devices/pair` with
+`{ "pairCode": "..." }`. Configure `DEVICE_REGISTRATION_SECRET` in the backend
+environment and firmware. This shared secret is intended for the prototype;
+use TLS and unique device credentials for production.
+
 ## Hardware Components
 
 | Component                                              | Purpose                                           |

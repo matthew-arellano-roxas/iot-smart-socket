@@ -129,14 +129,3 @@ Accurate documentation is a first-class deliverable. Documentation must match th
 _Utilize the following libraries and frameworks that are already included in the project. Do not add new dependencies without explicit approval._
 
 If context is unclear, search the context in the readme in root folder, or ask for clarification. If you are unsure about a requirement, ask for clarification instead of guessing.
-
-### Workspace Custom Instructions
-
-## Frontend
-
-- separate the ui and the logic, use hooks for state management and side effects
-- use nice and consistent styling, follow the existing design system
-- use mocks for api calls and data fetching, do not make real network requests
-- use axios for api calls, and handle errors gracefully
-- use react native paper library for ui components, and follow the existing theme
-- use nativecss library for styling, and follow the existing conventions
