@@ -8,6 +8,7 @@ export type DeviceInfoMQTTPayload = {
   uptimeMins: number;
   connection: 'online' | 'offline';
   status: 'normal' | 'abnormal';
+  isFireDetected: boolean;
 };
 
 export type DeviceEventsMQTTPayload<T = unknown> = {

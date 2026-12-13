@@ -16,6 +16,7 @@ export type {
   DeviceEventMqttMessage,
   DeviceInfoMqttMessage,
   ElectricMqttMessage,
+  SocketEventMqttMessage,
   MqttTopicCallbacks,
   MqttTopicIds,
   MqttTopicType,
@@ -34,7 +35,8 @@ const isDeviceInfoPayload = (value: unknown): value is DeviceInfoMQTTPayload =>
   isRecord(value) &&
   typeof value.uptimeMins === 'number' &&
   (value.connection === 'online' || value.connection === 'offline') &&
-  (value.status === 'normal' || value.status === 'abnormal');
+  (value.status === 'normal' || value.status === 'abnormal') &&
+  typeof value.isFireDetected === 'boolean';
 
 const isDeviceEventsPayload = (value: unknown): value is DeviceEventsMQTTPayload =>
   isRecord(value) && typeof value.event === 'string' && typeof value.occurredAt === 'string';
@@ -69,6 +71,18 @@ export const createMqttMessageHandler =
           return;
         }
         await callbacks.electric({
+          topic,
+          deviceId: topicIds.deviceId,
+          socketId: topicIds.socketId,
+          payload,
+        });
+        return;
+      case 'socketEvents':
+        if (!isDeviceEventsPayload(payload)) {
+          console.error(`Invalid socket event received on MQTT topic "${topic}".`);
+          return;
+        }
+        await callbacks.socketEvents({
           topic,
           deviceId: topicIds.deviceId,
           socketId: topicIds.socketId,

@@ -2,6 +2,7 @@ import type { UpdateDeviceInput, DeviceItem } from '@/types/device.types.js';
 import { prisma } from '@/lib/prisma.js';
 import type { Device as DeviceEntity } from '@/generated/prisma/client.js';
 import { ApiError } from '@/utils/ApiError.js';
+import { invalidateCachedDeviceInfo } from '@/lib/device-info-cache.js';
 
 /**
  * Checks whether a user is paired with a device.
@@ -67,6 +68,7 @@ export const updateDeviceById = async (
       isSwitchedOn,
     },
   });
+  await invalidateCachedDeviceInfo(deviceInput.deviceId);
 
   return device as DeviceEntity;
 };

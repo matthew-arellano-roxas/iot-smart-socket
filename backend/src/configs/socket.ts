@@ -3,12 +3,23 @@ import { fromNodeHeaders } from 'better-auth/node';
 import { env } from '@/configs/env.js';
 import { auth } from '@/lib/auth.js';
 import { prisma } from '@/lib/prisma.js';
+import type { ElectricMQTTPayload } from '@/types/mqtt.payload.types.js';
 
 interface SocketClientEvents {
   'device:join': (
     deviceId: unknown,
     acknowledge?: (result: { ok: boolean; error?: string }) => void,
   ) => void;
+}
+
+interface SocketServerEvents {
+  'device:uptime': (payload: { deviceId: string; uptimeMins: number }) => void;
+  'socket:reading': (reading: {
+    deviceId: string;
+    socketId: string;
+    timestamp: string;
+    payload: ElectricMQTTPayload;
+  }) => void;
 }
 
 interface AuthenticatedSocketData {
@@ -24,7 +35,7 @@ export const getUserDeviceRoomName = (userId: string, deviceId: string): string 
 
 export const io = new Server<
   SocketClientEvents,
-  DefaultEventsMap,
+  SocketServerEvents,
   DefaultEventsMap,
   AuthenticatedSocketData
 >({

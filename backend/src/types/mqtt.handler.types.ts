@@ -4,13 +4,14 @@ import type {
   ElectricMQTTPayload,
 } from '@/types/mqtt.payload.types.js';
 
-export type MqttTopicType = 'electric' | 'info' | 'events';
+export type MqttTopicType = 'electric' | 'info' | 'events' | 'socketEvents';
 
 /** Topic kind and identifiers extracted from a supported MQTT topic. */
 export type MqttTopicIds =
   | { type: 'electric'; deviceId: string; socketId: string }
   | { type: 'info'; deviceId: string }
-  | { type: 'events'; deviceId: string };
+  | { type: 'events'; deviceId: string }
+  | { type: 'socketEvents'; deviceId: string; socketId: string };
 
 /** Context delivered to an electrical-reading callback. */
 export interface ElectricMqttMessage {
@@ -34,9 +35,18 @@ export interface DeviceEventMqttMessage {
   payload: DeviceEventsMQTTPayload;
 }
 
+/** Context delivered to a socket-event callback. */
+export interface SocketEventMqttMessage {
+  topic: string;
+  deviceId: string;
+  socketId: string;
+  payload: DeviceEventsMQTTPayload;
+}
+
 /** Callbacks invoked for each supported topic kind. */
 export interface MqttTopicCallbacks {
   electric: (message: ElectricMqttMessage) => void | Promise<void>;
   info: (message: DeviceInfoMqttMessage) => void | Promise<void>;
   events: (message: DeviceEventMqttMessage) => void | Promise<void>;
+  socketEvents: (message: SocketEventMqttMessage) => void | Promise<void>;
 }

@@ -4,6 +4,7 @@ model Device{
     status String @default("normal") @map("status")
     isOnline Boolean @default(false) @map("is_online")
     isSwitchedOn Boolean @default(true) @map("is_on")
+    isFireDetected Boolean @default(false) @map("is_fire_detected")
     macAddress String @unique @map("mac_address")
 
     deviceUsers UserDevice[]
