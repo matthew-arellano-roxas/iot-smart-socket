@@ -1,6 +1,6 @@
 model SocketEvent {
     id String @id @default(uuid())
-    socketId String @map("socket_id") @unique
+    socketId String @map("socket_id")
     socket Socket @relation(fields: [socketId], references: [id], onDelete: Cascade)
     eventType String @map("event_type")
     eventData Json @map("event_data")

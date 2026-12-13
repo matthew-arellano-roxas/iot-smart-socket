@@ -13,6 +13,21 @@ interface SocketClientEvents {
 }
 
 interface SocketServerEvents {
+  'device:event': (event: {
+    id: string;
+    deviceId: string;
+    eventType: string;
+    eventData: unknown;
+    createdAt: string;
+  }) => void;
+  'socket:event': (event: {
+    id: string;
+    deviceId: string;
+    socketId: string;
+    eventType: string;
+    eventData: unknown;
+    createdAt: string;
+  }) => void;
   'device:uptime': (payload: { deviceId: string; uptimeMins: number }) => void;
   'socket:reading': (reading: {
     deviceId: string;

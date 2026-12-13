@@ -2,6 +2,8 @@ import mqtt from 'mqtt';
 import { env } from '@/configs/env.js';
 import { handleElectricReadings } from '@/handlers/handleElectricReadings.js';
 import { handleDeviceInfo } from '@/handlers/handleDeviceInfo.js';
+import { handleDeviceEvents } from '@/handlers/handleDeviceEvents.js';
+import { handleDeviceSocketEvents } from '@/handlers/handleDeviceSocketEvents.js';
 import { createMqttMessageHandler } from '@/handlers/mqtt.handlers.js';
 import type { MqttTopicCallbacks } from '@/types/mqtt.handler.types.js';
 
@@ -17,12 +19,8 @@ export const mqttClient = mqtt.connect(env.MQTT_BROKER_URL);
 const mqttTopicCallbacks: MqttTopicCallbacks = {
   electric: handleElectricReadings,
   info: handleDeviceInfo,
-  events: ({ deviceId, payload }) => {
-    console.log('Received device event', { deviceId, payload });
-  },
-  socketEvents: ({ deviceId, socketId, payload }) => {
-    console.log('Received socket event', { deviceId, socketId, payload });
-  },
+  events: handleDeviceEvents,
+  socketEvents: handleDeviceSocketEvents,
 };
 
 const handleMqttMessage = createMqttMessageHandler(mqttTopicCallbacks);

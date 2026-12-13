@@ -1,3 +1,4 @@
+import { DeviceEvent, DeviceSocketEvent } from '@/types/mqtt.payload.types.js';
 import type {
   DeviceEventsMQTTPayload,
   DeviceInfoMQTTPayload,
@@ -39,7 +40,16 @@ const isDeviceInfoPayload = (value: unknown): value is DeviceInfoMQTTPayload =>
   typeof value.isFireDetected === 'boolean';
 
 const isDeviceEventsPayload = (value: unknown): value is DeviceEventsMQTTPayload =>
-  isRecord(value) && typeof value.event === 'string' && typeof value.occurredAt === 'string';
+  isRecord(value) &&
+  typeof value.event === 'string' &&
+  Object.values(DeviceEvent).some((event) => event === value.event) &&
+  typeof value.occurredAt === 'string';
+
+const isSocketEventsPayload = (value: unknown): value is DeviceEventsMQTTPayload =>
+  isRecord(value) &&
+  typeof value.event === 'string' &&
+  Object.values(DeviceSocketEvent).some((event) => event === value.event) &&
+  typeof value.occurredAt === 'string';
 
 /**
  * Creates a dispatcher that validates messages and invokes the matching topic callback.
@@ -78,7 +88,7 @@ export const createMqttMessageHandler =
         });
         return;
       case 'socketEvents':
-        if (!isDeviceEventsPayload(payload)) {
+        if (!isSocketEventsPayload(payload)) {
           console.error(`Invalid socket event received on MQTT topic "${topic}".`);
           return;
         }
