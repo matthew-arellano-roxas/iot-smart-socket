@@ -83,12 +83,29 @@ All device routes are mounted at `/api/devices`.
 | --- | --- | --- |
 | `GET` | `/health` | Public health check |
 | `GET` | `/api/devices` | Authenticated account |
+| `GET` | `/api/devices/summary` | Authenticated account |
+| `GET` | `/api/devices/:deviceId/readings` | Authenticated paired account |
 | `POST` | `/api/devices/register` | `DEVICE_REGISTRATION_SECRET` bearer token |
 | `POST` | `/api/devices/request-pairing-code` | `DEVICE_REGISTRATION_SECRET` bearer token |
 | `POST` | `/api/devices/pair` | Authenticated account |
 | `GET` | `/api/devices/:deviceId` | Authenticated paired account |
 | `PATCH` | `/api/devices/:deviceId` | Authenticated paired account |
 | `DELETE` | `/api/devices/:deviceId` | Authenticated paired account |
+
+The device summary returns `totalDevices`, `onlineDevices`, and `activeSockets`
+for devices paired with the authenticated account. Active sockets are those
+with `isActive: true`.
+
+The readings endpoint returns history for every socket on the paired device.
+Use either `period` (`hour`, `day`, `week`, or `month`) for a rolling period
+ending now, or `from` and `to` for a custom range of ISO 8601 timestamps with a
+timezone offset. Period queries return bucketed data by default: 5-minute
+buckets for an hour, hourly buckets for a day, and daily buckets for a week or
+month. Set `interval` (`1 minute`, `5 minutes`, `15 minutes`, `1 hour`,
+`1 day`, or `1 month`) to choose another bucket size. Custom ranges return raw
+readings unless `interval` is set. The response includes sockets with no
+matching readings; each socket is limited to the latest 1,000 readings or
+buckets.
 
 Device registration accepts a colon-separated MAC address and optional name.
 Pairing-code requests accept the MAC address; pairing accepts

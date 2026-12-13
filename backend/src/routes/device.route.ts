@@ -5,6 +5,8 @@ import { requireDeviceRegistration } from '@/middlewares/requireDeviceRegistrati
 
 const deviceRouter = express.Router();
 deviceRouter.get('/', requireAuth, DeviceController.getDevicesByUserId);
+deviceRouter.get('/summary', requireAuth, DeviceController.getDeviceSummaryByUserId);
+deviceRouter.get('/:deviceId/readings', requireAuth, DeviceController.getDeviceSocketReadings);
 deviceRouter.post('/register', requireDeviceRegistration, DeviceController.registerDevice);
 deviceRouter.post(
   '/request-pairing-code',

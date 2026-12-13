@@ -152,3 +152,33 @@ export const getBucketedSocketReadings = async (
 
   return buckets.reverse();
 };
+
+/**
+ * Retrieves readings for every socket belonging to a device.
+ *
+ * @param deviceId The device whose socket history is retrieved.
+ * @param filters Optional inclusive timestamp bounds.
+ * @param bucketInterval Optional interval for aggregated readings; omitted for raw samples.
+ * @returns Each socket's name, ID, and matching readings, including sockets without readings.
+ * @remarks Each socket returns up to 1,000 raw readings or buckets. Database errors propagate.
+ */
+export const getDeviceSocketReadings = async (
+  deviceId: string,
+  filters: SocketReadingFilters = {},
+  bucketInterval?: string,
+) => {
+  const sockets = await prisma.socket.findMany({
+    where: { deviceId },
+    select: { id: true, name: true },
+  });
+
+  return Promise.all(
+    sockets.map(async ({ id, name }) => ({
+      socketId: id,
+      socketName: name,
+      readings: bucketInterval
+        ? await getBucketedSocketReadings(id, bucketInterval, filters)
+        : await getSocketReadings(id, filters),
+    })),
+  );
+};

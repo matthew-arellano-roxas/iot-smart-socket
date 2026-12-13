@@ -2,13 +2,51 @@ import { RequestHandler } from 'express';
 import * as deviceService from '@/services/device.services.js';
 import * as deviceRegistrationService from '@/services/device-registration.services.js';
 import * as devicePairingService from '@/services/device-pairing.services.js';
+import * as socketReadingService from '@/services/socket-reading.services.js';
 import {
   CreateDeviceSchema,
   PairDeviceSchema,
   RequestPairingCodeSchema,
   type UpdateDeviceInput,
 } from '@/types/device.types.js';
+import {
+  GetDeviceSocketReadingsQuerySchema,
+  type DeviceReadingPeriod,
+} from '@/types/socket-reading.types.js';
 import { ApiError } from '@/utils/ApiError.js';
+
+const HOUR_IN_MILLISECONDS = 60 * 60 * 1000;
+const DAY_IN_MILLISECONDS = 24 * HOUR_IN_MILLISECONDS;
+const DAYS_IN_WEEK = 7;
+
+const DEFAULT_BUCKET_INTERVALS: Record<DeviceReadingPeriod, string> = {
+  hour: '5 minutes',
+  day: '1 hour',
+  week: '1 day',
+  month: '1 day',
+};
+
+const getPeriodStart = (period: DeviceReadingPeriod, end: Date): Date => {
+  switch (period) {
+    case 'hour':
+      return new Date(end.getTime() - HOUR_IN_MILLISECONDS);
+    case 'day':
+      return new Date(end.getTime() - DAY_IN_MILLISECONDS);
+    case 'week':
+      return new Date(end.getTime() - DAYS_IN_WEEK * DAY_IN_MILLISECONDS);
+    case 'month': {
+      const start = new Date(end);
+      const dayOfMonth = start.getUTCDate();
+      start.setUTCDate(1);
+      start.setUTCMonth(start.getUTCMonth() - 1);
+      const lastDayOfMonth = new Date(
+        Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0),
+      ).getUTCDate();
+      start.setUTCDate(Math.min(dayOfMonth, lastDayOfMonth));
+      return start;
+    }
+  }
+};
 
 export const registerDevice: RequestHandler = async (req, res) => {
   const result = CreateDeviceSchema.safeParse(req.body);
@@ -86,4 +124,47 @@ export const getDevicesByUserId: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
   const devices = await deviceService.getDevicesByUserId(userId);
   return res.status(200).json({ message: 'Devices retrieved successfully', devices });
+};
+
+export const getDeviceSummaryByUserId: RequestHandler = async (req, res) => {
+  const summary = await deviceService.getDeviceSummaryByUserId(req.user!.id);
+  return res.status(200).json({ message: 'Device summary retrieved successfully', ...summary });
+};
+
+export const getDeviceSocketReadings: RequestHandler = async (req, res) => {
+  const query = GetDeviceSocketReadingsQuerySchema.safeParse(req.query);
+  if (!query.success) {
+    throw ApiError.validation(
+      query.error.issues.map((issue) => ({
+        field: issue.path.join('.'),
+        message: issue.message,
+      })),
+    );
+  }
+
+  const deviceId = req.params.deviceId as string;
+  if (!(await deviceService.hasDeviceAccess(deviceId, req.user!.id))) {
+    throw ApiError.forbidden('You do not have access to this device.');
+  }
+
+  const { from, to, interval } = query.data;
+  const end = new Date();
+  const filters = query.data.period
+    ? { from: getPeriodStart(query.data.period, end), to: end }
+    : {
+        ...(from ? { from: new Date(from) } : {}),
+        ...(to ? { to: new Date(to) } : {}),
+      };
+  const bucketInterval =
+    interval ??
+    (query.data.period ? DEFAULT_BUCKET_INTERVALS[query.data.period] : undefined);
+  const sockets = await socketReadingService.getDeviceSocketReadings(
+    deviceId,
+    filters,
+    bucketInterval,
+  );
+
+  return res
+    .status(200)
+    .json({ message: 'Device socket readings retrieved successfully', deviceId, sockets });
 };

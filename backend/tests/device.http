@@ -33,6 +33,35 @@ Content-Type: application/json
 GET {{baseUrl}}
 Origin: http://localhost:3000
 
+### 1a. Get device and active-socket counts for the authenticated user
+# Expected: 200 with totalDevices, onlineDevices, and activeSockets; counts include
+# only devices paired to this account and sockets with isActive=true.
+# With a user that has no pairings, all counts should be 0.
+# With shared devices, count only this user's pairings; inactive sockets are excluded.
+GET {{baseUrl}}/summary
+Origin: http://localhost:3000
+
+### 1b. Verify summary authentication
+# Run without a Better Auth session cookie; expected: 401.
+GET {{baseUrl}}/summary
+Origin: http://localhost:3000
+
+### 1c. Get raw reading history for every socket on a paired device
+GET {{baseUrl}}/{{deviceId}}/readings?from=2026-12-10T00:00:00Z&to=2026-12-14T00:00:00Z
+Origin: http://localhost:3000
+
+### 1d. Get bucketed reading history for every socket
+GET {{baseUrl}}/{{deviceId}}/readings?interval=5%20minutes&from=2026-12-10T00:00:00Z&to=2026-12-14T00:00:00Z
+Origin: http://localhost:3000
+
+### 1e. Get the last week of consumption, grouped by day
+GET {{baseUrl}}/{{deviceId}}/readings?period=week
+Origin: http://localhost:3000
+
+### 1f. Get the last month of consumption, grouped by hour
+GET {{baseUrl}}/{{deviceId}}/readings?period=month&interval=1%20hour
+Origin: http://localhost:3000
+
 ### 2. Get a device by ID
 GET {{baseUrl}}/{{deviceId}}
 Origin: http://localhost:3000

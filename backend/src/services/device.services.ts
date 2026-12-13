@@ -1,4 +1,4 @@
-import type { UpdateDeviceInput, DeviceItem } from '@/types/device.types.js';
+import type { UpdateDeviceInput, DeviceItem, DeviceSummary } from '@/types/device.types.js';
 import { prisma } from '@/lib/prisma.js';
 import type { Device as DeviceEntity } from '@/generated/prisma/client.js';
 import { ApiError } from '@/utils/ApiError.js';
@@ -104,4 +104,36 @@ export const getDevicesByUserId = async (userId: string): Promise<DeviceItem[]> 
     isSwitchedOn: deviceUser.device.isSwitchedOn,
     pairedAt: deviceUser.pairedAt,
   })) as DeviceItem[];
+};
+
+/**
+ * Counts a user's paired devices, online devices, and active sockets.
+ *
+ * @param userId The account whose paired devices are summarized.
+ * @returns Counts for devices paired with the account and their active sockets.
+ */
+export const getDeviceSummaryByUserId = async (userId: string): Promise<DeviceSummary> => {
+  const pairings = await prisma.userDevice.findMany({
+    where: { userId },
+    select: {
+      device: {
+        select: {
+          isOnline: true,
+          sockets: {
+            where: { isActive: true },
+            select: { id: true },
+          },
+        },
+      },
+    },
+  });
+
+  return pairings.reduce<DeviceSummary>(
+    (summary, { device }) => ({
+      totalDevices: summary.totalDevices + 1,
+      onlineDevices: summary.onlineDevices + (device.isOnline ? 1 : 0),
+      activeSockets: summary.activeSockets + device.sockets.length,
+    }),
+    { totalDevices: 0, onlineDevices: 0, activeSockets: 0 },
+  );
 };

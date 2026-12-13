@@ -38,3 +38,10 @@ export type UpdateDeviceInput = z.infer<typeof UpdateDeviceSchema>;
 
 // Define a type for the device entity without the macAddress field and with an additional pairedAt field
 export type DeviceItem = Omit<DeviceEntity, 'macAddress'> & { pairedAt: Date; deviceId: string };
+
+/** Counts paired devices, online devices, and active sockets for one account. */
+export interface DeviceSummary {
+  totalDevices: number;
+  onlineDevices: number;
+  activeSockets: number;
+}
