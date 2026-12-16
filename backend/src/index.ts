@@ -14,7 +14,7 @@ const app = express();
 app.use(
   cors({
     origin: env.CLIENT_ORIGIN,
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     credentials: true,
   }),
 );

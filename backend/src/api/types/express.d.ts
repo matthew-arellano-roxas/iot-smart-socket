@@ -1,5 +1,5 @@
 // types/express.d.ts
-import { auth } from '../lib/auth';
+import { auth } from '../../lib/auth.ts';
 
 declare global {
   namespace Express {

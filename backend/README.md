@@ -49,6 +49,7 @@ npx prisma validate
 npx prisma generate
 npx prisma migrate status
 npm run build
+npm test
 npx eslint src
 ```
 
@@ -58,19 +59,24 @@ npx eslint src
 npm start
 ```
 
-The backend package does not currently define a test script.
+`npm test` runs the service unit tests with mocked Prisma, Redis, MQTT, and
+Socket.IO dependencies; it does not require a running database or broker.
+Request bodies and query strings are validated with route-level Zod middleware;
+invalid inputs use the standard `VALIDATION_ERROR` response.
+Each API resource keeps its Zod schemas and inferred input types alongside its
+response types in `src/api/types`.
 
 ## Environment variables
 
-| Variable | Purpose | Local example |
-| --- | --- | --- |
-| `NODE_ENV` | Selects the `.env` file | `development` |
-| `PORT` | HTTP and Socket.IO port | `3000` |
-| `DATABASE_URL` | PostgreSQL connection for Prisma | `postgresql://postgres:postgres@localhost:5432/iot-smart-socket` |
-| `REDIS_URL` | Redis connection for Better Auth, pairing codes, and device-info cache | `redis://:your_strong_password@localhost:6379` |
-| `CLIENT_ORIGIN` | Allowed browser origin | `http://localhost:5173` |
-| `MQTT_BROKER_URL` | MQTT broker connection | `mqtt://localhost:1883` |
-| `DEVICE_REGISTRATION_SECRET` | Bearer secret for device registration endpoints | Replace with a long random value |
+| Variable                     | Purpose                                                                | Local example                                                    |
+| ---------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `NODE_ENV`                   | Selects the `.env` file                                                | `development`                                                    |
+| `PORT`                       | HTTP and Socket.IO port                                                | `3000`                                                           |
+| `DATABASE_URL`               | PostgreSQL connection for Prisma                                       | `postgresql://postgres:postgres@localhost:5432/iot-smart-socket` |
+| `REDIS_URL`                  | Redis connection for Better Auth, pairing codes, and device-info cache | `redis://:your_strong_password@localhost:6379`                   |
+| `CLIENT_ORIGIN`              | Allowed browser origin                                                 | `http://localhost:5173`                                          |
+| `MQTT_BROKER_URL`            | MQTT broker connection                                                 | `mqtt://localhost:1883`                                          |
+| `DEVICE_REGISTRATION_SECRET` | Bearer secret for device registration endpoints                        | Replace with a long random value                                 |
 
 See [`.env.example`](./.env.example) for the complete template and the
 [database guide](../docs/database.md) for migration details.
@@ -79,18 +85,22 @@ See [`.env.example`](./.env.example) for the complete template and the
 
 All device routes are mounted at `/api/devices`.
 
-| Method | Path | Access |
-| --- | --- | --- |
-| `GET` | `/health` | Public health check |
-| `GET` | `/api/devices` | Authenticated account |
-| `GET` | `/api/devices/summary` | Authenticated account |
-| `GET` | `/api/devices/:deviceId/readings` | Authenticated paired account |
-| `POST` | `/api/devices/register` | `DEVICE_REGISTRATION_SECRET` bearer token |
-| `POST` | `/api/devices/request-pairing-code` | `DEVICE_REGISTRATION_SECRET` bearer token |
-| `POST` | `/api/devices/pair` | Authenticated account |
-| `GET` | `/api/devices/:deviceId` | Authenticated paired account |
-| `PATCH` | `/api/devices/:deviceId` | Authenticated paired account |
-| `DELETE` | `/api/devices/:deviceId` | Authenticated paired account |
+| Method   | Path                                          | Access                                    |
+| -------- | --------------------------------------------- | ----------------------------------------- |
+| `GET`    | `/health`                                     | Public health check                       |
+| `GET`    | `/api/devices`                                | Authenticated account                     |
+| `GET`    | `/api/devices/summary`                        | Authenticated account                     |
+| `GET`    | `/api/devices/:deviceId/readings`             | Authenticated paired account              |
+| `GET`    | `/api/devices/:deviceId/sockets`              | Authenticated paired account              |
+| `GET`    | `/api/devices/:deviceId/sockets/:socketId`    | Authenticated paired account              |
+| `PATCH`  | `/api/devices/:deviceId/sockets/:socketId`    | Authenticated paired account              |
+| `POST`   | `/api/devices/:deviceId/sockets/turn-off-all` | Authenticated paired account              |
+| `POST`   | `/api/devices/register`                       | `DEVICE_REGISTRATION_SECRET` bearer token |
+| `POST`   | `/api/devices/request-pairing-code`           | `DEVICE_REGISTRATION_SECRET` bearer token |
+| `POST`   | `/api/devices/pair`                           | Authenticated account                     |
+| `GET`    | `/api/devices/:deviceId`                      | Authenticated paired account              |
+| `PATCH`  | `/api/devices/:deviceId`                      | Authenticated paired account              |
+| `DELETE` | `/api/devices/:deviceId`                      | Authenticated paired account              |
 
 The device summary returns `totalDevices`, `onlineDevices`, and `activeSockets`
 for devices paired with the authenticated account. Active sockets are those
@@ -118,17 +128,23 @@ code expires after 10 minutes and can be redeemed once. Pairing-code responses
 include the device's sockets, and successful pairing returns the sockets with
 the paired device. Better Auth endpoints are mounted under `/api/auth`.
 
+Socket routes can list sockets, retrieve one socket, or publish control changes
+using `PATCH` with an optional `name` and/or `isActive` field. The
+`turn-off-all` action publishes an off command for each socket on the device.
+All socket routes require a signed-in user paired with the requested device;
+socket-specific routes also verify that the socket belongs to that device.
+
 ## MQTT input
 
 The backend subscribes to data topics beginning with `/data`. The firmware
 publishes JSON payloads:
 
-| Topic | Payload fields |
-| --- | --- |
-| `/data/devices/{deviceId}/info` | `uptimeMins`, `connection`, `status`, `isFireDetected` |
-| `/data/devices/{deviceId}/events` | `event`, optional `payload`, `occurredAt` |
-| `/data/devices/{deviceId}/sockets/{socketId}/electric` | `voltage`, `ampere`, `power` |
-| `/data/devices/{deviceId}/sockets/{socketId}/events` | `event`, optional `payload`, `occurredAt` |
+| Topic                                                  | Payload fields                                         |
+| ------------------------------------------------------ | ------------------------------------------------------ |
+| `/data/devices/{deviceId}/info`                        | `uptimeMins`, `connection`, `status`, `isFireDetected` |
+| `/data/devices/{deviceId}/events`                      | `event`, optional `payload`, `occurredAt`              |
+| `/data/devices/{deviceId}/sockets/{socketId}/electric` | `voltage`, `ampere`, `power`                           |
+| `/data/devices/{deviceId}/sockets/{socketId}/events`   | `event`, optional `payload`, `occurredAt`              |
 
 Device events use the `DeviceEvent` values and socket events use
 `DeviceSocketEvent` values in
@@ -197,12 +213,12 @@ joining the room. Unpairing removes that user's sockets from the room.
 The `device:join` acknowledgement returns `{ ok: true }` on success or
 `{ ok: false, error }` when the request is invalid or access is denied.
 
-| Server event | Payload |
-| --- | --- |
-| `device:uptime` | `{ deviceId, uptimeMins }` |
-| `socket:reading` | `{ deviceId, socketId, timestamp, payload }` |
-| `device:event` | Persisted device event with `id`, `eventType`, `eventData`, and `createdAt` |
-| `socket:event` | Persisted socket event with `id`, `deviceId`, `socketId`, `eventType`, `eventData`, and `createdAt` |
+| Server event     | Payload                                                                                             |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| `device:uptime`  | `{ deviceId, uptimeMins }`                                                                          |
+| `socket:reading` | `{ deviceId, socketId, timestamp, payload }`                                                        |
+| `device:event`   | Persisted device event with `id`, `eventType`, `eventData`, and `createdAt`                         |
+| `socket:event`   | Persisted socket event with `id`, `deviceId`, `socketId`, `eventType`, `eventData`, and `createdAt` |
 
 The frontend does not yet include Socket.IO client integration. See the
 [architecture guide](../docs/architecture.md) for data flow and the

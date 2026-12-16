@@ -1,9 +1,9 @@
 import { Prisma } from '@/generated/prisma/client.js';
 import type {
+  CreateDeviceInput,
   DeviceRegistrationResult,
   RegisteredDevice,
 } from '@/api/types/device-registration.types.js';
-import type { CreateDeviceInput } from '@/api/schemas/device-registration.schema.js';
 import { prisma } from '@/lib/prisma.js';
 
 const DEFAULT_SOCKET_NAMES = ['socket-001', 'socket-002', 'socket-003'];

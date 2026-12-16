@@ -1,4 +1,21 @@
+import { z } from 'zod';
 import type { Prisma } from '@/generated/prisma/client.js';
+
+export const RequestPairingCodeSchema = z.object({
+  deviceId: z.uuid(),
+});
+
+export type RequestPairingCodeInput = z.infer<typeof RequestPairingCodeSchema>;
+
+export const PairDeviceSchema = z.object({
+  pairCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9]{8}$/),
+});
+
+export type PairDeviceInput = z.infer<typeof PairDeviceSchema>;
 
 /** Socket scalar fields returned during device pairing. */
 export type DevicePairingSocket = Prisma.DeviceGetPayload<{

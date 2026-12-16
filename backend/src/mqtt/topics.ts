@@ -1,5 +1,5 @@
 export const MQTT_COMMAND_TOPICS: string[] = [
-  '/cmd/devices/+/sockets/+/controlks',
+  '/cmd/devices/+/sockets/+/controls',
   '/cmd/devices/+/sockets/+/configs',
 ];
 
