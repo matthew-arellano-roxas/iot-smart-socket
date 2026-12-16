@@ -1,39 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@/generated/prisma/client.js';
 import { prisma } from '@/lib/prisma.js';
+import type {
+  DeviceSocketReadings,
+  SocketReadingBucket,
+  SocketReadingFilters,
+  SocketReadingInput,
+  SocketReadingRecord,
+} from '@/api/types/socket-reading.types.js';
 
 const SOCKET_READING_LIMIT = 1000;
-
-/** Measurement fields accepted when adding readings for a socket. */
-export type SocketReadingInput = Omit<
-  Prisma.SocketReadingCreateManyInput,
-  'id' | 'socketId'
->;
-
-/** Inclusive timestamp bounds for querying socket readings. */
-export interface SocketReadingFilters {
-  from?: Date;
-  to?: Date;
-}
-
-/** Average electrical measurements and energy delta for one time bucket. */
-export interface SocketReadingBucket {
-  bucket: Date;
-  voltage: number | null;
-  current: number | null;
-  power: number | null;
-  kwh: number | null;
-}
-
-interface SocketReadingRecord {
-  id: string;
-  socketId: string;
-  timestamp: Date;
-  voltage: number | null;
-  current: number | null;
-  power: number | null;
-  kwh: number | null;
-}
 
 const getTimeRangeCondition = (filters: SocketReadingFilters) => {
   const timestampConditions = [
@@ -100,7 +76,7 @@ export const storeSocketReadings = async (
 export const getSocketReadings = async (
   socketId: string,
   filters: SocketReadingFilters = {},
-) => {
+): Promise<SocketReadingRecord[]> => {
   const readings = await prisma.$queryRaw<SocketReadingRecord[]>(Prisma.sql`
     SELECT
       "id",
@@ -166,7 +142,7 @@ export const getDeviceSocketReadings = async (
   deviceId: string,
   filters: SocketReadingFilters = {},
   bucketInterval?: string,
-) => {
+): Promise<DeviceSocketReadings[]> => {
   const sockets = await prisma.socket.findMany({
     where: { deviceId },
     select: { id: true, name: true },

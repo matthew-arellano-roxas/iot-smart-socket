@@ -1,11 +1,12 @@
 model Device{
     id String @id @default(uuid())
     name String @map("name")
+    macAddress String @unique @map("mac_address")
     status String @default("normal") @map("status")
     isOnline Boolean @default(false) @map("is_online")
-    isSwitchedOn Boolean @default(true) @map("is_on")
     isFireDetected Boolean @default(false) @map("is_fire_detected")
-    macAddress String @unique @map("mac_address")
+    isPresenceDetected Boolean @default(false) @map("is_presence_detected")
+    registeredAt DateTime @default(now()) @db.Timestamptz(3) @map("registered_at")
 
     deviceUsers UserDevice[]
     sockets Socket[]

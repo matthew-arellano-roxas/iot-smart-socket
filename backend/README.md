@@ -108,9 +108,15 @@ matching readings; each socket is limited to the latest 1,000 readings or
 buckets.
 
 Device registration accepts a colon-separated MAC address and optional name.
-Pairing-code requests accept the MAC address; pairing accepts
-`{ "pairCode": "8-character-code" }`. A pairing code expires after 10 minutes
-and can be redeemed once. Better Auth endpoints are mounted under `/api/auth`.
+Its response includes the full device record under `device`, including each
+socket's scalar fields and configuration in `device.sockets`, and an
+`alreadyRegistered` flag. Socket configuration is nullable for existing
+sockets that do not have one.
+Pairing-code requests accept `deviceId` (the registration response's
+`device.id`); pairing accepts `{ "pairCode": "8-character-code" }`. A pairing
+code expires after 10 minutes and can be redeemed once. Pairing-code responses
+include the device's sockets, and successful pairing returns the sockets with
+the paired device. Better Auth endpoints are mounted under `/api/auth`.
 
 ## MQTT input
 

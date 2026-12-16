@@ -1,7 +1,7 @@
 import express from 'express';
-import * as DeviceController from '@/controllers/device.controller.js';
-import { requireAuth } from '@/middlewares/requireAuth.js';
-import { requireDeviceRegistration } from '@/middlewares/requireDeviceRegistration.js';
+import * as DeviceController from '@/api/controllers/device.controller.js';
+import { requireAuth } from '@/api/middlewares/requireAuth.js';
+import { requireDeviceRegistration } from '@/api/middlewares/requireDeviceRegistration.js';
 
 const deviceRouter = express.Router();
 deviceRouter.get('/', requireAuth, DeviceController.getDevicesByUserId);

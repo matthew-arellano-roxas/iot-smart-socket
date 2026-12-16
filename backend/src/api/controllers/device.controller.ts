@@ -1,14 +1,17 @@
 import { RequestHandler } from 'express';
-import * as deviceService from '@/services/device.services.js';
-import * as deviceRegistrationService from '@/services/device-registration.services.js';
-import * as devicePairingService from '@/services/device-pairing.services.js';
-import * as socketReadingService from '@/services/socket-reading.services.js';
+import * as deviceService from '@/api/services/device.services.js';
+import * as deviceRegistrationService from '@/api/services/device-registration.services.js';
+import * as devicePairingService from '@/api/services/device-pairing.services.js';
+import * as socketReadingService from '@/api/services/socket-reading.services.js';
+import { verifyDeviceOwnership } from '@/api/services/device-ownership.service.js';
+import type { DeviceRegistrationResponse } from '@/api/types/device-registration.types.js';
+import { PairDeviceSchema, RequestPairingCodeSchema } from '@/api/schemas/device-pairing.schema.js';
 import {
-  CreateDeviceSchema,
-  PairDeviceSchema,
-  RequestPairingCodeSchema,
-  type UpdateDeviceInput,
-} from '@/types/device.types.js';
+  type PairDeviceResponse,
+  type PairingCodeIssueResponse,
+} from '@/api/types/device-pairing.types.js';
+import { UpdateDeviceSchema } from '@/api/schemas/device.schema.js';
+import { CreateDeviceSchema } from '@/types/device.types.js';
 import {
   GetDeviceSocketReadingsQuerySchema,
   type DeviceReadingPeriod,
@@ -60,9 +63,13 @@ export const registerDevice: RequestHandler = async (req, res) => {
   }
 
   const registration = await deviceRegistrationService.registerDevice(result.data);
+  const response: DeviceRegistrationResponse = {
+    message: 'Device registration ready',
+    ...registration,
+  };
   return res
     .status(registration.alreadyRegistered ? 200 : 201)
-    .json({ message: 'Device registration ready', ...registration });
+    .json(response);
 };
 
 export const requestPairingCode: RequestHandler = async (req, res) => {
@@ -76,8 +83,9 @@ export const requestPairingCode: RequestHandler = async (req, res) => {
     );
   }
 
-  const pairing = await devicePairingService.issueDevicePairingCode(result.data.macAddress);
-  return res.status(200).json({ message: 'Pairing code issued', ...pairing });
+  const pairing = await devicePairingService.issueDevicePairingCode(result.data.deviceId);
+  const response: PairingCodeIssueResponse = { message: 'Pairing code issued', ...pairing };
+  return res.status(200).json(response);
 };
 
 export const pairDevice: RequestHandler = async (req, res) => {
@@ -91,25 +99,36 @@ export const pairDevice: RequestHandler = async (req, res) => {
     );
   }
 
-  const pairedDevice = await devicePairingService.pairDevice(
-    req.user!.id,
-    result.data.pairCode,
-  );
-  return res.status(200).json({ message: 'Device paired successfully', pairedDevice });
+  const pairedDevice = await devicePairingService.pairDevice(req.user!.id, result.data.pairCode);
+  const response: PairDeviceResponse = { message: 'Device paired successfully', pairedDevice };
+  return res.status(200).json(response);
 };
 
 export const getDeviceById: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
   const { deviceId } = req.params;
-  const device = await deviceService.getDeviceById(deviceId as string, userId);
+  const device = await deviceService.getById(deviceId as string, userId);
 
   return res.status(200).json({ message: 'Device retrieved successfully', device });
 };
 
 export const updateDeviceById: RequestHandler = async (req, res) => {
+  const result = UpdateDeviceSchema.safeParse(req.body);
+  if (!result.success) {
+    throw ApiError.validation(
+      result.error.issues.map((issue) => ({
+        field: issue.path.join('.'),
+        message: issue.message,
+      })),
+    );
+  }
+
   const userId = req.user!.id;
-  const deviceInput = { ...req.body, deviceId: req.params.deviceId } as UpdateDeviceInput;
-  const device = await deviceService.updateDeviceById(userId, deviceInput);
+  const device = await deviceService.updateById(
+    userId,
+    req.params.deviceId as string,
+    result.data.name,
+  );
   return res.status(200).json({ message: 'Device updated successfully', device });
 };
 
@@ -122,7 +141,7 @@ export const unpairDevice: RequestHandler = async (req, res) => {
 
 export const getDevicesByUserId: RequestHandler = async (req, res) => {
   const userId = req.user!.id;
-  const devices = await deviceService.getDevicesByUserId(userId);
+  const devices = await deviceService.getByUserId(userId);
   return res.status(200).json({ message: 'Devices retrieved successfully', devices });
 };
 
@@ -143,9 +162,7 @@ export const getDeviceSocketReadings: RequestHandler = async (req, res) => {
   }
 
   const deviceId = req.params.deviceId as string;
-  if (!(await deviceService.hasDeviceAccess(deviceId, req.user!.id))) {
-    throw ApiError.forbidden('You do not have access to this device.');
-  }
+  await verifyDeviceOwnership(req.user!.id, deviceId);
 
   const { from, to, interval } = query.data;
   const end = new Date();
@@ -156,8 +173,7 @@ export const getDeviceSocketReadings: RequestHandler = async (req, res) => {
         ...(to ? { to: new Date(to) } : {}),
       };
   const bucketInterval =
-    interval ??
-    (query.data.period ? DEFAULT_BUCKET_INTERVALS[query.data.period] : undefined);
+    interval ?? (query.data.period ? DEFAULT_BUCKET_INTERVALS[query.data.period] : undefined);
   const sockets = await socketReadingService.getDeviceSocketReadings(
     deviceId,
     filters,

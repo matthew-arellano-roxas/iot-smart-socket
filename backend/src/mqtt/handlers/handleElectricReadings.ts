@@ -1,5 +1,6 @@
 import { getDeviceRoomName, io } from '@/configs/socket.js';
-import { storeSocketReadings, type SocketReadingInput } from '@/services/socket-reading.services.js';
+import { storeSocketReadings } from '@/api/services/socket-reading.services.js';
+import type { SocketReadingInput } from '@/api/types/socket-reading.types.js';
 import type { MqttTopicCallbacks } from '@/types/mqtt.handler.types.js';
 
 const READING_BATCH_SIZE = 50;

@@ -1,5 +1,9 @@
-import { Prisma, type Device } from '@/generated/prisma/client.js';
-import type { CreateDeviceInput } from '@/types/device.types.js';
+import { Prisma } from '@/generated/prisma/client.js';
+import type {
+  DeviceRegistrationResult,
+  RegisteredDevice,
+} from '@/api/types/device-registration.types.js';
+import type { CreateDeviceInput } from '@/api/schemas/device-registration.schema.js';
 import { prisma } from '@/lib/prisma.js';
 
 const DEFAULT_SOCKET_NAMES = ['socket-001', 'socket-002', 'socket-003'];
@@ -18,26 +22,15 @@ const buildDeviceCreateData = (deviceInput: CreateDeviceInput) => ({
 
 const createdDeviceRelations = {
   sockets: {
-    include: {
-      config: true,
-    },
+    include: { config: true },
   },
-};
+} as const;
 
-const toRegistrationResult = (device: Device & { sockets: { id: string; name: string }[] }, alreadyRegistered: boolean) => ({
-  deviceId: device.id,
-  sockets: device.sockets.map(({ id, name }) => ({ id, name })),
-  alreadyRegistered,
-});
+const toRegistrationResult = (
+  device: RegisteredDevice,
+  alreadyRegistered: boolean,
+): DeviceRegistrationResult => ({ device, alreadyRegistered });
 
-/**
- * Creates a device with its three sockets and default configurations.
- *
- * @param deviceInput Device MAC address and optional name/status.
- * @returns The created device with its sockets and configurations.
- * @remarks Socket configuration values use schema defaults. Database errors
- * are propagated to the caller.
- */
 export const createDevice = async (deviceInput: CreateDeviceInput) => {
   return prisma.device.create({
     data: buildDeviceCreateData(deviceInput),
@@ -45,12 +38,6 @@ export const createDevice = async (deviceInput: CreateDeviceInput) => {
   });
 };
 
-/**
- * Registers a device once, returning existing IDs if its MAC was registered before.
- *
- * @param deviceInput Device MAC address and optional name/status.
- * @returns Stable device and socket IDs, and whether it was already registered.
- */
 export const registerDevice = async (deviceInput: CreateDeviceInput) => {
   const existingDevice = await prisma.device.findUnique({
     where: { macAddress: deviceInput.macAddress },
