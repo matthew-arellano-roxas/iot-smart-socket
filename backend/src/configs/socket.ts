@@ -2,60 +2,18 @@ import { fromNodeHeaders } from 'better-auth/node';
 import { Server, type DefaultEventsMap } from 'socket.io';
 import { auth } from '@/lib/auth.js';
 import { prisma } from '@/lib/prisma.js';
-import {
-  DeviceEventsMQTTPayload,
-  DeviceInfoMQTTPayload,
-  ElectricMQTTPayload,
-  SocketConfigsMQTTPayload,
-  SocketControlMQTTPayload,
-  SocketEventsMQTTPayload,
-} from '@/mqtt/types/mqtt-payload.types.js';
-
-type DeviceJoinResult = { ok: boolean; error?: string };
-
-interface SocketClientEvents {
-  'device:join': (deviceId: string, acknowledge?: (result: DeviceJoinResult) => void) => void;
-}
-
-interface SocketServerEvents {
-  'device:event': (event: { deviceId: string; data: DeviceEventsMQTTPayload }) => void;
-  'device:info': (info: { deviceId: string; data: DeviceInfoMQTTPayload }) => void;
-  'socket:electric': (electric: {
-    deviceId: string;
-    socketId: string;
-    data: ElectricMQTTPayload;
-  }) => void;
-  'socket:configs': (configs: {
-    deviceId: string;
-    socketId: string;
-    data: SocketConfigsMQTTPayload;
-  }) => void;
-  'socket:control': (control: {
-    deviceId: string;
-    socketId: string;
-    data: SocketControlMQTTPayload;
-  }) => void;
-  'socket:event': (event: {
-    deviceId: string;
-    socketId: string;
-    data: SocketEventsMQTTPayload;
-  }) => void;
-}
-
-interface AuthenticatedSocketData {
-  userId: string;
-}
-
-export const getDeviceRoomName = (deviceId: string): string => `device:${deviceId}`;
-
-export const getUserDeviceRoomName = (userId: string, deviceId: string): string =>
-  `user:${userId}:device:${deviceId}`;
-
-export const io = new Server<
+import type {
   SocketClientEvents,
   SocketServerEvents,
+  AuthenticatedSocketData,
+} from '@/api/types/web-socket-payload.types.js';
+import { getDeviceRoomName, getUserDeviceRoomName } from '@/api/helpers/getDeviceRoomName.js';
+
+export const io = new Server<
+  SocketClientEvents, // client events
+  SocketServerEvents, // server to client events
   DefaultEventsMap,
-  AuthenticatedSocketData
+  AuthenticatedSocketData // custom socket data
 >();
 
 // Authenticate Socket.IO connections using the session from the auth library
