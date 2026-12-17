@@ -9,10 +9,13 @@ export enum DeviceEvent {
   NoInternetConnection = 'INTERNET_LOSS',
 }
 
+const OccurredAtSchema = z.iso.datetime({ offset: true });
+
 // Device Events
 export const DeviceEventsMQTTPayloadSchema = z.object({
   eventType: z.enum(DeviceEvent),
   eventData: z.record(z.string(), z.unknown()),
+  occurredAt: OccurredAtSchema,
 });
 
 export type DeviceEventsMQTTPayload = z.infer<typeof DeviceEventsMQTTPayloadSchema>;
@@ -66,6 +69,7 @@ export enum DeviceSocketEvent {
 export const SocketEventsMQTTPayloadSchema = z.object({
   eventType: z.enum(DeviceSocketEvent),
   eventData: z.record(z.string(), z.unknown()),
+  occurredAt: OccurredAtSchema,
 });
 
 export type SocketEventsMQTTPayload = z.infer<typeof SocketEventsMQTTPayloadSchema>;

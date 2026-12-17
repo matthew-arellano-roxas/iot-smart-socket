@@ -176,33 +176,35 @@ Event example:
 
 ```json
 {
-  "event": "FIRE_DETECTED",
-  "occurredAt": "2026-12-13T12:00:00.000Z",
-  "payload": {
+  "eventType": "FIRE_DETECTED",
+  "eventData": {
     "sensor": "flame"
-  }
+  },
+  "occurredAt": "2026-12-13T12:00:00.000Z"
 }
 ```
 
 Device event values are `FIRE_DETECTED`, `POWER_LOSS`,
 `UNATTENDED_SOCKETS`, `ROOM_OCCUPIED`, and `INTERNET_LOSS`. Socket event values
-are `OVERCURRENT_DETECTED`, `SHORT_CIRCUIT_DETECTED`, and `AUTO_OFF`.
+are `OVERCURRENT_DETECTED`, `SHORT_CIRCUIT_DETECTED`, and `AUTO_OFF`. Both
+event payloads require `occurredAt` as an ISO 8601 date-time with a timezone;
+the backend stores this device-provided time as the event's `createdAt`.
 
 Electrical readings are emitted immediately as `socket:reading` and buffered
 per socket for database writes: a batch flushes at 50 readings or every 5
 seconds. MQTT `ampere` maps to the history `current` field; energy is not
 provided by this payload.
 
-Device-info `status`, `connection`, and `isFireDetected` fields are compared
-against Redis-cached state. On a cache miss the handler reads the current
-database values, then caches them. It writes only changed fields;
-`connection` maps to the database `isOnline`. `uptimeMins` is emitted to
-authorized clients as `device:uptime`.
+Device-info state is compared against Redis first. On a cache miss, the handler
+reads the current database values. It writes only changed state fields
+(`isOnline`, `isFireDetected`, `isPresenceDetected`, and `status`) to the
+database, then caches the latest state in Redis for five minutes. The handler
+also emits the full payload, including `uptimeMins`, to the authorized device
+room as `device:info`.
 
-Both event topics store each event in the database and emit the persisted
-record as `device:event` or `socket:event`. The MQTT `occurredAt` value is
-stored as `createdAt` and the emitted event uses the timestamp returned by the
-database.
+Both event topics store each event in the database using the device-provided
+`occurredAt` value as `createdAt`. After the database write succeeds, the
+backend emits the event payload as `device:event` or `socket:event`.
 
 ## Socket.IO
 

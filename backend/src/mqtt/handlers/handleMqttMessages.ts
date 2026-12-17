@@ -3,6 +3,11 @@ import { matchesTopic } from '@/mqtt/helpers/matchesTopic.js';
 import { getMqttTopicScope } from '@/mqtt/helpers/getTopicScope.js';
 import { parseSocketTopic } from '@/mqtt/helpers/parseSocketTopics.js';
 import { parseDeviceTopic } from '@/mqtt/helpers/parseDeviceTopics.js';
+import { handleElectricReadings } from '@/mqtt/handlers/handleElectricReadings.js';
+import { handleDeviceSocketEvents } from '@/mqtt/handlers/handleDeviceSocketEvents.js';
+import { handleDeviceEvents } from '@/mqtt/handlers/handleDeviceEvents.js';
+import { handleSocketConfigs } from '@/mqtt/handlers/handleSocketConfigs.js';
+import { handleSocketControls } from '@/mqtt/handlers/handleSocketControls.js';
 import type { DeviceTopicParams, SocketTopicParams } from '@/mqtt/types/topic-params.types.js';
 import { defineRoute, type TopicRoute } from '@/mqtt/helpers/defineRoute.js';
 import {
@@ -44,16 +49,25 @@ export const topicRoutes: Record<MqttTopic, TopicRoute> = {
   // Data topics
   [MqttDataTopic.SocketElectric]: defineRoute(
     ElectricMQTTPayloadSchema,
-    async ({ deviceId, socketId }, payload) => {
-      // `payload` is automatically typed from `socketElectricSchema`!
-      console.log(deviceId, socketId, payload);
-    },
+    handleElectricReadings,
   ),
-  [MqttDataTopic.SocketEvents]: defineRoute(SocketEventsMQTTPayloadSchema, null),
-  [MqttDataTopic.SocketControls]: defineRoute(SocketControlMQTTPayloadSchema, null),
-  [MqttDataTopic.SocketConfigs]: defineRoute(SocketConfigsMQTTPayloadSchema, null),
+  [MqttDataTopic.SocketEvents]: defineRoute(
+    SocketEventsMQTTPayloadSchema,
+    handleDeviceSocketEvents,
+  ),
+  [MqttDataTopic.SocketControls]: defineRoute(
+    SocketControlMQTTPayloadSchema,
+    handleSocketControls,
+  ),
+  [MqttDataTopic.SocketConfigs]: defineRoute(
+    SocketConfigsMQTTPayloadSchema,
+    handleSocketConfigs,
+  ),
   [MqttDataTopic.DeviceInfo]: defineRoute(DeviceInfoMQTTPayloadSchema, null),
-  [MqttDataTopic.DeviceEvents]: defineRoute(DeviceEventsMQTTPayloadSchema, null),
+  [MqttDataTopic.DeviceEvents]: defineRoute(
+    DeviceEventsMQTTPayloadSchema,
+    handleDeviceEvents,
+  ),
 };
 
 export const handleMqttMessage = async (topic: string, message: Buffer): Promise<void> => {
