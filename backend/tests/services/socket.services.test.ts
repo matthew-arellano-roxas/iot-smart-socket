@@ -15,7 +15,7 @@ vi.mock('@/lib/prisma.js', () => ({ prisma: prismaMock }));
 vi.mock('@/api/services/device-ownership.service.js', () => ({
   verifyDeviceOwnership: verifyOwnershipMock,
 }));
-vi.mock('@/configs/mqtt.js', () => ({ publishMqttMessage: publishMock }));
+vi.mock('@/mqtt/helpers/publishMqttMessage.js', () => ({ publishMqttMessage: publishMock }));
 
 import {
   getById,

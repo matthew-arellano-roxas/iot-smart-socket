@@ -43,31 +43,25 @@ export type MqttTopicHandler = (
 
 export const topicRoutes: Record<MqttTopic, TopicRoute> = {
   // Command topics
-  [MqttCommandTopic.SocketControls]: defineRoute(SocketControlMQTTPayloadSchema, null),
-  [MqttCommandTopic.SocketConfigs]: defineRoute(SocketConfigsMQTTPayloadSchema, null),
+  [MqttCommandTopic.SocketControls]: defineRoute(
+    SocketControlMQTTPayloadSchema,
+    handleSocketControls,
+  ),
+  [MqttCommandTopic.SocketConfigs]: defineRoute(
+    SocketConfigsMQTTPayloadSchema,
+    handleSocketConfigs,
+  ),
 
   // Data topics
-  [MqttDataTopic.SocketElectric]: defineRoute(
-    ElectricMQTTPayloadSchema,
-    handleElectricReadings,
-  ),
+  [MqttDataTopic.SocketElectric]: defineRoute(ElectricMQTTPayloadSchema, handleElectricReadings),
   [MqttDataTopic.SocketEvents]: defineRoute(
     SocketEventsMQTTPayloadSchema,
     handleDeviceSocketEvents,
   ),
-  [MqttDataTopic.SocketControls]: defineRoute(
-    SocketControlMQTTPayloadSchema,
-    handleSocketControls,
-  ),
-  [MqttDataTopic.SocketConfigs]: defineRoute(
-    SocketConfigsMQTTPayloadSchema,
-    handleSocketConfigs,
-  ),
+  [MqttDataTopic.SocketControls]: defineRoute(SocketControlMQTTPayloadSchema, handleSocketControls),
+  [MqttDataTopic.SocketConfigs]: defineRoute(SocketConfigsMQTTPayloadSchema, handleSocketConfigs),
   [MqttDataTopic.DeviceInfo]: defineRoute(DeviceInfoMQTTPayloadSchema, null),
-  [MqttDataTopic.DeviceEvents]: defineRoute(
-    DeviceEventsMQTTPayloadSchema,
-    handleDeviceEvents,
-  ),
+  [MqttDataTopic.DeviceEvents]: defineRoute(DeviceEventsMQTTPayloadSchema, handleDeviceEvents),
 };
 
 export const handleMqttMessage = async (topic: string, message: Buffer): Promise<void> => {

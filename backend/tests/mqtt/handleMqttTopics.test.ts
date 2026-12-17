@@ -1,124 +1,116 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { MqttTopicCallbacks } from '../../src/mqtt/types/old/mqtt.handler.types.js';
-import { handleMqttTopics } from '../../src/mqtt/handlers/handleMqttTopics.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const createCallbacks = () =>
-  ({
-    electric: vi.fn(),
-    info: vi.fn(),
-    events: vi.fn(),
-    socketEvents: vi.fn(),
-  }) satisfies MqttTopicCallbacks;
+const {
+  electricHandlerMock,
+  socketEventsHandlerMock,
+  deviceEventsHandlerMock,
+  socketConfigsHandlerMock,
+  socketControlsHandlerMock,
+} = vi.hoisted(() => ({
+  electricHandlerMock: vi.fn(),
+  socketEventsHandlerMock: vi.fn(),
+  deviceEventsHandlerMock: vi.fn(),
+  socketConfigsHandlerMock: vi.fn(),
+  socketControlsHandlerMock: vi.fn(),
+}));
 
-describe('handleMqttTopics', () => {
-  it('validates electric payloads and passes extracted device and socket IDs', async () => {
-    const callbacks = createCallbacks();
-    const topic = '/data/devices/device-1/sockets/socket-1/electric';
-    const payload = { voltage: 220, ampere: 0.4, power: 88 };
+vi.mock('@/mqtt/handlers/handleElectricReadings.js', () => ({
+  handleElectricReadings: electricHandlerMock,
+}));
+vi.mock('@/mqtt/handlers/handleDeviceSocketEvents.js', () => ({
+  handleDeviceSocketEvents: socketEventsHandlerMock,
+}));
+vi.mock('@/mqtt/handlers/handleDeviceEvents.js', () => ({
+  handleDeviceEvents: deviceEventsHandlerMock,
+}));
+vi.mock('@/mqtt/handlers/handleSocketConfigs.js', () => ({
+  handleSocketConfigs: socketConfigsHandlerMock,
+}));
+vi.mock('@/mqtt/handlers/handleSocketControls.js', () => ({
+  handleSocketControls: socketControlsHandlerMock,
+}));
 
-    await handleMqttTopics(topic, Buffer.from(JSON.stringify(payload)), callbacks);
+import { handleMqttMessage } from '../../src/mqtt/handlers/handleMqttMessages.js';
 
-    expect(callbacks.electric).toHaveBeenCalledWith({
-      topic,
-      deviceId: 'device-1',
-      socketId: 'socket-1',
-      payload,
-    });
-    expect(callbacks.info).not.toHaveBeenCalled();
+describe('handleMqttMessage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
-  it('validates device info and passes the device ID to its callback', async () => {
-    const callbacks = createCallbacks();
-    const topic = '/data/devices/device-1/info';
-    const payload = {
-      uptimeMins: 10,
-      connection: 'online',
-      status: 'normal',
-      isFireDetected: false,
+  it('validates electric payloads and passes parsed topic identifiers to its handler', async () => {
+    const topic = '/data/devices/device-1/sockets/socket-1/electric';
+    const payload = { voltage: 220, current: 0.4, power: 88 };
+
+    await handleMqttMessage(topic, Buffer.from(JSON.stringify(payload)));
+
+    expect(electricHandlerMock).toHaveBeenCalledWith(
+      { topic, deviceId: 'device-1', socketId: 'socket-1' },
+      payload,
+    );
+    expect(socketEventsHandlerMock).not.toHaveBeenCalled();
+  });
+
+  it('routes device and socket events with their event timestamps', async () => {
+    const occurredAt = '2026-12-17T00:00:00.000Z';
+    const deviceTopic = '/data/devices/device-1/events';
+    const devicePayload = {
+      eventType: 'FIRE_DETECTED',
+      eventData: { sensor: 'flame' },
+      occurredAt,
+    };
+    const socketTopic = '/data/devices/device-1/sockets/socket-1/events';
+    const socketPayload = {
+      eventType: 'AUTO_OFF',
+      eventData: { reason: 'unoccupied' },
+      occurredAt,
     };
 
-    await handleMqttTopics(topic, Buffer.from(JSON.stringify(payload)), callbacks);
+    await handleMqttMessage(deviceTopic, Buffer.from(JSON.stringify(devicePayload)));
+    await handleMqttMessage(socketTopic, Buffer.from(JSON.stringify(socketPayload)));
 
-    expect(callbacks.info).toHaveBeenCalledWith({ topic, deviceId: 'device-1', payload });
-  });
-
-  it('routes device and socket events with their topic identifiers', async () => {
-    const callbacks = createCallbacks();
-    const occurredAt = '2026-12-17T00:00:00.000Z';
-
-    await handleMqttTopics(
-      '/data/devices/device-1/events',
-      Buffer.from(JSON.stringify({ event: 'FIRE_DETECTED', occurredAt })),
-      callbacks,
+    expect(deviceEventsHandlerMock).toHaveBeenCalledWith(
+      { topic: deviceTopic, deviceId: 'device-1' },
+      devicePayload,
     );
-    await handleMqttTopics(
-      '/data/devices/device-1/sockets/socket-1/events',
-      Buffer.from(JSON.stringify({ event: 'AUTO_OFF', occurredAt })),
-      callbacks,
+    expect(socketEventsHandlerMock).toHaveBeenCalledWith(
+      { topic: socketTopic, deviceId: 'device-1', socketId: 'socket-1' },
+      socketPayload,
     );
-
-    expect(callbacks.events).toHaveBeenCalledWith({
-      topic: '/data/devices/device-1/events',
-      deviceId: 'device-1',
-      payload: { event: 'FIRE_DETECTED', occurredAt },
-    });
-    expect(callbacks.socketEvents).toHaveBeenCalledWith({
-      topic: '/data/devices/device-1/sockets/socket-1/events',
-      deviceId: 'device-1',
-      socketId: 'socket-1',
-      payload: { event: 'AUTO_OFF', occurredAt },
-    });
   });
 
   it('does not call handlers for invalid payloads or unrecognized topics', async () => {
-    const callbacks = createCallbacks();
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const topic = '/data/devices/device-1/sockets/socket-1/electric';
 
-    await handleMqttTopics(
-      '/data/devices/device-1/sockets/socket-1/electric',
-      Buffer.from(JSON.stringify({ voltage: '220' })),
-      callbacks,
-    );
-    await handleMqttTopics('/data/devices/device-1/unknown', Buffer.from('{}'), callbacks);
+    await handleMqttMessage(topic, Buffer.from(JSON.stringify({ voltage: '220' })));
+    await handleMqttMessage('/data/devices/device-1/unknown', Buffer.from('{}'));
 
-    expect(callbacks.electric).not.toHaveBeenCalled();
+    expect(electricHandlerMock).not.toHaveBeenCalled();
     expect(error).toHaveBeenCalledOnce();
-    expect(warn).toHaveBeenCalledOnce();
     error.mockRestore();
-    warn.mockRestore();
   });
 
-  it('waits for asynchronous callbacks and propagates callback failures', async () => {
-    const callbacks = createCallbacks();
+  it('awaits handlers and logs callback failures', async () => {
     let completed = false;
-    callbacks.info.mockImplementation(async () => {
+    socketEventsHandlerMock.mockImplementationOnce(async () => {
       await Promise.resolve();
       completed = true;
     });
+
+    const topic = '/data/devices/device-1/sockets/socket-1/events';
     const payload = {
-      uptimeMins: 10,
-      connection: 'offline',
-      status: 'normal',
-      isFireDetected: false,
+      eventType: 'AUTO_OFF',
+      eventData: {},
+      occurredAt: '2026-12-17T00:00:00.000Z',
     };
 
-    await handleMqttTopics(
-      '/data/devices/device-1/info',
-      Buffer.from(JSON.stringify(payload)),
-      callbacks,
-    );
-
+    await handleMqttMessage(topic, Buffer.from(JSON.stringify(payload)));
     expect(completed).toBe(true);
 
-    const failure = new Error('callback failed');
-    callbacks.info.mockRejectedValueOnce(failure);
-    await expect(
-      handleMqttTopics(
-        '/data/devices/device-1/info',
-        Buffer.from(JSON.stringify(payload)),
-        callbacks,
-      ),
-    ).rejects.toBe(failure);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    socketEventsHandlerMock.mockRejectedValueOnce(new Error('handler failed'));
+    await handleMqttMessage(topic, Buffer.from(JSON.stringify(payload)));
+    expect(error).toHaveBeenCalledOnce();
+    error.mockRestore();
   });
 });

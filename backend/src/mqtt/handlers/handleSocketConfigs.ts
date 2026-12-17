@@ -25,10 +25,7 @@ export const handleSocketConfigs: TopicRoute['handler'] = async (
 
   await prisma.socketConfiguration.update({
     where: { socketId },
-    data: {
-      socketId,
-      ...data,
-    },
+    data,
   });
 
   io.to(getDeviceRoomName(deviceId)).emit('socket:configs', {
