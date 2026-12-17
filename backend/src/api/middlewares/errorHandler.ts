@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler } from 'express';
 import { Prisma } from '@/generated/prisma/client.js';
-import { ApiError } from '@/utils/ApiError.js';
+import { ApiError } from '@/helpers/ApiError.js';
 
 const prismaErrorResponses: Record<string, { statusCode: number; code: string; message: string }> =
   {

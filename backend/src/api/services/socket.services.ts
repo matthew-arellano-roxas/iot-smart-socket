@@ -1,9 +1,9 @@
 import { prisma } from '@/lib/prisma.js';
 import { verifyDeviceOwnership } from './device-ownership.service.js';
-import { ApiError } from '@/utils/ApiError.js';
+import { ApiError } from '@/helpers/ApiError.js';
 import type { Socket as SocketEntity } from '@/generated/prisma/client.js';
 import type { UpdateSocketInput } from '@/api/types/socket.types.js';
-import { publishMqttMessage } from '@/configs/mqtt.js';
+import { publishMqttMessage } from '@/mqtt/helpers/publishMqttMessage.js';
 import type { UpdateSocketResponse } from '@/api/types/socket.types.js';
 
 export const getById = async (

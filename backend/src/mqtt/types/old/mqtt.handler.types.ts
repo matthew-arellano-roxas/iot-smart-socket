@@ -2,7 +2,7 @@ import type {
   DeviceEventsMQTTPayload,
   DeviceInfoMQTTPayload,
   ElectricMQTTPayload,
-} from '@/types/mqtt.payload.types.js';
+} from '@/mqtt/types/old/mqtt.payload.types.js';
 
 export type MqttTopicType = 'electric' | 'info' | 'events' | 'socketEvents';
 

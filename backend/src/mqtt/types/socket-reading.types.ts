@@ -21,13 +21,10 @@ export const GetDeviceSocketReadingsQuerySchema = z
     interval: BucketIntervalSchema.optional(),
     period: DeviceReadingPeriodSchema.optional(),
   })
-  .refine(
-    ({ from, to }) => !from || !to || new Date(from).getTime() <= new Date(to).getTime(),
-    {
-      message: '`from` must be earlier than or equal to `to`.',
-      path: ['from'],
-    },
-  )
+  .refine(({ from, to }) => !from || !to || new Date(from).getTime() <= new Date(to).getTime(), {
+    message: '`from` must be earlier than or equal to `to`.',
+    path: ['from'],
+  })
   .refine(({ period, from, to }) => !period || (!from && !to), {
     message: 'Use either `period` or the `from` and `to` range.',
     path: ['period'],

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma.js';
-import { ApiError } from '@/utils/ApiError.js';
+import { ApiError } from '@/helpers/ApiError.js';
 import { redisClient } from '@/configs/redis.js';
 import { invalidateDeviceOwnershipCache } from '@/api/services/device-ownership.service.js';
 import { getDeviceRoomName, getUserDeviceRoomName, io } from '@/configs/socket.js';
@@ -20,9 +20,7 @@ const ACTIVE_PAIR_CODE_KEY_PREFIX = 'device-pairing:active:';
  * @returns The device ID, pairing code, expiry duration, and its sockets.
  * @throws If the device is not registered or Redis cannot issue a code.
  */
-export const issueDevicePairingCode = async (
-  deviceId: string,
-): Promise<PairingCodeIssueResult> => {
+export const issueDevicePairingCode = async (deviceId: string): Promise<PairingCodeIssueResult> => {
   const device = await prisma.device.findUnique({
     where: { id: deviceId },
     select: {
@@ -78,10 +76,7 @@ export const issueDevicePairingCode = async (
  * @returns The created pairing with its device and sockets.
  * @throws If the code is invalid, expired, or already used.
  */
-export const pairDevice = async (
-  userId: string,
-  pairCode: string,
-): Promise<PairedDeviceResult> => {
+export const pairDevice = async (userId: string, pairCode: string): Promise<PairedDeviceResult> => {
   const pairCodeKey = `${PAIR_CODE_KEY_PREFIX}${pairCode}`;
   const consumedDeviceId = await redisClient.eval(
     `

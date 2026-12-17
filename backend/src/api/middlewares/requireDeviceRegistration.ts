@@ -1,18 +1,12 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from 'express';
 import { env } from '@/configs/env.js';
-import { ApiError } from '@/utils/ApiError.js';
+import { ApiError } from '@/helpers/ApiError.js';
 
 export const requireDeviceRegistration: RequestHandler = (req, _res, next) => {
   const expectedSecret = env.DEVICE_REGISTRATION_SECRET;
   if (!expectedSecret) {
-    next(
-      new ApiError(
-        503,
-        'SERVICE_UNAVAILABLE',
-        'Device registration is not configured.',
-      ),
-    );
+    next(new ApiError(503, 'SERVICE_UNAVAILABLE', 'Device registration is not configured.'));
     return;
   }
 

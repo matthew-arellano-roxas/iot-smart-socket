@@ -1,6 +1,6 @@
 import { redisClient } from '@/configs/redis.js';
 import { prisma } from '@/lib/prisma.js';
-import { ApiError } from '@/utils/ApiError.js';
+import { ApiError } from '@/helpers/ApiError.js';
 import type { Socket as SocketEntity } from '@/generated/prisma/client.js';
 
 const OWNERSHIP_CACHE_TTL_SECONDS = 60 * 60; // 1 hour
@@ -75,10 +75,7 @@ export const verifyDeviceOwnership = async (userId: string, deviceId: string): P
  * @returns The authorized socket entity.
  * @throws ApiError with FORBIDDEN when the socket is missing or not accessible.
  */
-export const getOwnedSocket = async (
-  userId: string,
-  socketId: string,
-): Promise<SocketEntity> => {
+export const getOwnedSocket = async (userId: string, socketId: string): Promise<SocketEntity> => {
   const socket = await prisma.socket.findFirst({
     where: {
       id: socketId,

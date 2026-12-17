@@ -50,10 +50,7 @@ export const getCachedDeviceInfo = async (
  * @param state The persisted status and online state.
  * @throws If Redis cannot store the cache entry.
  */
-export const cacheDeviceInfo = async (
-  deviceId: string,
-  state: DeviceInfoState,
-): Promise<void> => {
+export const cacheDeviceInfo = async (deviceId: string, state: DeviceInfoState): Promise<void> => {
   await redisClient.set(
     getCacheKey(deviceId),
     JSON.stringify(state),

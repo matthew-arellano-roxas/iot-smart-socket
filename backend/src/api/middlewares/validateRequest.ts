@@ -1,6 +1,6 @@
 import type { RequestHandler, Response } from 'express';
 import type { ZodType } from 'zod';
-import { ApiError } from '@/utils/ApiError.js';
+import { ApiError } from '@/helpers/ApiError.js';
 
 type RequestInputSource = 'body' | 'params' | 'query';
 

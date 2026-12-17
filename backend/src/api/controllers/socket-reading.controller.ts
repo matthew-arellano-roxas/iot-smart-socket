@@ -5,7 +5,7 @@ import type { z } from 'zod';
 import {
   GetDeviceSocketReadingsQuerySchema,
   type DeviceReadingPeriod,
-} from '@/types/socket-reading.types.js';
+} from '@/mqtt/types/socket-reading.types.js';
 import { getRouteParam } from '@/api/controllers/controller.utils.js';
 import { getValidatedInput } from '@/api/middlewares/validateRequest.js';
 
