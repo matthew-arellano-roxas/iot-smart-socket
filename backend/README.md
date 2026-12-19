@@ -38,7 +38,6 @@ npm run dev
 ```
 
 The API and Socket.IO server listen on `http://localhost:3000` by default.
-`CLIENT_ORIGIN` controls the browser origin accepted by Express and Socket.IO.
 
 ## Common commands
 
@@ -63,8 +62,8 @@ npm start
 Socket.IO dependencies; it does not require a running database or broker.
 Request bodies and query strings are validated with route-level Zod middleware;
 invalid inputs use the standard `VALIDATION_ERROR` response.
-Each API resource keeps its Zod schemas and inferred input types alongside its
-response types in `src/api/types`.
+Each feature keeps its Zod schemas and inferred input types alongside its
+response types under `src/features`.
 
 ## Environment variables
 
@@ -74,7 +73,6 @@ response types in `src/api/types`.
 | `PORT`                       | HTTP and Socket.IO port                                                | `3000`                                                           |
 | `DATABASE_URL`               | PostgreSQL connection for Prisma                                       | `postgresql://postgres:postgres@localhost:5432/iot-smart-socket` |
 | `REDIS_URL`                  | Redis connection for Better Auth, pairing codes, and device-info cache | `redis://:your_strong_password@localhost:6379`                   |
-| `CLIENT_ORIGIN`              | Allowed browser origin                                                 | `http://localhost:5173`                                          |
 | `MQTT_BROKER_URL`            | MQTT broker connection                                                 | `mqtt://localhost:1883`                                          |
 | `DEVICE_REGISTRATION_SECRET` | Bearer secret for device registration endpoints                        | Replace with a long random value                                 |
 

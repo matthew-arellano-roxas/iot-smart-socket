@@ -1,0 +1,4 @@
+@baseUrl = http://localhost:3000
+
+### Check API health
+GET {{baseUrl}}/health
