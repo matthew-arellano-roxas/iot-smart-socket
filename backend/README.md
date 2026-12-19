@@ -88,9 +88,11 @@ All device routes are mounted at `/api/devices`.
 | `GET`    | `/health`                                     | Public health check                       |
 | `GET`    | `/api/devices`                                | Authenticated account                     |
 | `GET`    | `/api/devices/summary`                        | Authenticated account                     |
+| `GET`    | `/api/devices/:deviceId/events`               | Authenticated paired account              |
 | `GET`    | `/api/devices/:deviceId/readings`             | Authenticated paired account              |
 | `GET`    | `/api/devices/:deviceId/sockets`              | Authenticated paired account              |
 | `GET`    | `/api/devices/:deviceId/sockets/:socketId`    | Authenticated paired account              |
+| `GET`    | `/api/devices/:deviceId/sockets/:socketId/events` | Authenticated paired account           |
 | `PATCH`  | `/api/devices/:deviceId/sockets/:socketId`    | Authenticated paired account              |
 | `POST`   | `/api/devices/:deviceId/sockets/turn-off-all` | Authenticated paired account              |
 | `POST`   | `/api/devices/register`                       | `DEVICE_REGISTRATION_SECRET` bearer token |
@@ -131,6 +133,8 @@ using `PATCH` with an optional `name` and/or `isActive` field. The
 `turn-off-all` action publishes an off command for each socket on the device.
 All socket routes require a signed-in user paired with the requested device;
 socket-specific routes also verify that the socket belongs to that device.
+Device and socket event-history routes return the latest events first. Their
+optional `limit` query parameter defaults to 50 and accepts values from 1 to 100.
 
 ## MQTT input
 

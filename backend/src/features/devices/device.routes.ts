@@ -8,6 +8,8 @@ import { socketReadingRouter } from '@/features/sockets/socket-reading.routes.js
 import { socketRouter } from '@/features/sockets/socket.routes.js';
 import { validateRequest } from '@/shared/http/middleware/validateRequest.js';
 import { UpdateDeviceSchema } from '@/features/devices/device.types.js';
+import * as EventController from '@/features/events/event.controller.js';
+import { GetRecentEventsQuerySchema } from '@/features/events/event.types.js';
 
 const deviceRouter = express.Router();
 
@@ -18,6 +20,12 @@ deviceRouter.use(socketRouter);
 
 deviceRouter.get('/', requireAuth, DeviceController.getDevices);
 deviceRouter.get('/summary', requireAuth, DeviceController.getDeviceSummary);
+deviceRouter.get(
+  '/:deviceId/events',
+  requireAuth,
+  validateRequest(GetRecentEventsQuerySchema, 'query'),
+  EventController.getDeviceEvents,
+);
 deviceRouter.get('/:deviceId', requireAuth, DeviceController.getDeviceById);
 deviceRouter.patch(
   '/:deviceId',

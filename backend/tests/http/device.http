@@ -64,15 +64,31 @@ Origin: http://localhost:3000
 GET {{baseUrl}}/{{deviceId}}/readings?period=month&interval=1%20hour
 Origin: http://localhost:3000
 
-### 1g. Get all sockets for a paired device
+### 1g. Get the 50 most recent device events
+GET {{baseUrl}}/{{deviceId}}/events
+Origin: http://localhost:3000
+
+### Get a custom number of recent device events (maximum 100)
+GET {{baseUrl}}/{{deviceId}}/events?limit=20
+Origin: http://localhost:3000
+
+### 1h. Get all sockets for a paired device
 GET {{baseUrl}}/{{deviceId}}/sockets
 Origin: http://localhost:3000
 
-### 1h. Get one socket for a paired device
+### 1i. Get one socket for a paired device
 GET {{baseUrl}}/{{deviceId}}/sockets/{{socketId}}
 Origin: http://localhost:3000
 
-### 1i. Update a socket name and/or active state
+### Get the 50 most recent events for one socket
+GET {{baseUrl}}/{{deviceId}}/sockets/{{socketId}}/events
+Origin: http://localhost:3000
+
+### Get a custom number of recent socket events (maximum 100)
+GET {{baseUrl}}/{{deviceId}}/sockets/{{socketId}}/events?limit=20
+Origin: http://localhost:3000
+
+### 1j. Update a socket name and/or active state
 PATCH {{baseUrl}}/{{deviceId}}/sockets/{{socketId}}
 Content-Type: application/json
 Origin: http://localhost:3000
@@ -82,7 +98,7 @@ Origin: http://localhost:3000
   "isActive": true
 }
 
-### 1j. Turn off all sockets on a paired device
+### 1k. Turn off all sockets on a paired device
 POST {{baseUrl}}/{{deviceId}}/sockets/turn-off-all
 Origin: http://localhost:3000
 
