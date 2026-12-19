@@ -1,7 +1,7 @@
 @baseUrl = http://localhost:3000/api/devices
-@deviceId = REPLACE_WITH_REGISTERED_DEVICE_ID
-@socketId = REPLACE_WITH_SOCKET_ID_FROM_DEVICE_RESPONSE
-@deviceRegistrationSecret = replace-with-your-device-registration-secret
+@deviceId = 938addfa-db3e-4694-804a-babfd2e7d6ea
+@socketId = eff79f3b-a19b-4201-ab9d-25b45c45653b
+@deviceRegistrationSecret = replace-with-a-long-random-secret
 
 ### Register a device from firmware; returns device, sockets, and configurations
 POST {{baseUrl}}/register
@@ -28,7 +28,7 @@ POST {{baseUrl}}/pair
 Content-Type: application/json
 
 {
-  "pairCode": "REPLACE_WITH_DISPLAYED_CODE"
+  "pairCode": "1HS6Q3XG"
 }
 
 ### 1. Get all devices for the authenticated user
